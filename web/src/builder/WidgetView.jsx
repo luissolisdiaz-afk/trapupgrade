@@ -38,7 +38,7 @@ import ShowChartIcon from '@mui/icons-material/ShowChart';
 import TableChartIcon from '@mui/icons-material/TableChart';
 import { useTranslation } from '../common/components/LocalizationProvider';
 import { aggregate, SOURCES } from './aggregate';
-import { blueGradient, brand, chartColors } from './style';
+import { blueGradient, brand, chartColors, textColor } from './style';
 
 export const widgetTitle = (widget, t) =>
   widget.title ||
@@ -88,7 +88,7 @@ const useRows = (widget, data) => {
   }, [widget, data, devices]);
 };
 
-const axisTick = { fill: brand.muted, fontSize: 12 };
+const axisTick = (theme) => ({ fill: textColor(theme, 'muted'), fontSize: 12 });
 
 export const KpiContent = ({ widget, data }) => {
   const t = useTranslation();
@@ -121,7 +121,7 @@ export const KpiContent = ({ widget, data }) => {
             component="div"
             variant="body2"
             sx={{
-              color: up ? brand.up : brand.down,
+              color: (theme) => textColor(theme, up ? 'green' : 'red'),
               fontWeight: 600,
               display: 'flex',
               alignItems: 'center',
@@ -188,8 +188,8 @@ const WidgetView = ({ widget, data }) => {
               </linearGradient>
             </defs>
             <CartesianGrid vertical={false} stroke={grid} />
-            <XAxis dataKey="name" tick={axisTick} axisLine={false} tickLine={false} />
-            <YAxis tick={axisTick} axisLine={false} tickLine={false} />
+            <XAxis dataKey="name" tick={axisTick(theme)} axisLine={false} tickLine={false} />
+            <YAxis tick={axisTick(theme)} axisLine={false} tickLine={false} />
             <Tooltip formatter={(v) => `${v} ${unit}`} cursor={{ fill: 'rgba(11,95,232,0.06)' }} />
             <Bar
               dataKey="value"
@@ -214,8 +214,8 @@ const WidgetView = ({ widget, data }) => {
               </linearGradient>
             </defs>
             <CartesianGrid stroke={grid} />
-            <XAxis dataKey="name" tick={axisTick} axisLine={false} tickLine={false} />
-            <YAxis tick={axisTick} axisLine={false} tickLine={false} />
+            <XAxis dataKey="name" tick={axisTick(theme)} axisLine={false} tickLine={false} />
+            <YAxis tick={axisTick(theme)} axisLine={false} tickLine={false} />
             <Tooltip formatter={(v) => `${v} ${unit}`} />
             <Area
               type="monotone"
@@ -289,7 +289,7 @@ const WidgetView = ({ widget, data }) => {
                     {format(r.value)} {unit}
                   </b>
                   <br />
-                  <span style={{ color: brand.muted }}>
+                  <span style={{ color: textColor(theme, 'muted') }}>
                     {sum ? format((r.value / sum) * 100) : 0}%
                   </span>
                 </Typography>

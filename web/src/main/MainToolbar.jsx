@@ -70,7 +70,11 @@ const MainToolbar = ({
 
   return (
     <Toolbar ref={toolbarRef} className={classes.toolbar}>
-      <IconButton edge="start" onClick={() => setDevicesOpen(!devicesOpen)}>
+      <IconButton
+        aria-label={t('sharedToggleDeviceList')}
+        edge="start"
+        onClick={() => setDevicesOpen(!devicesOpen)}
+      >
         {devicesOpen ? <MapIcon /> : <DnsIcon />}
       </IconButton>
       <OutlinedInput
@@ -82,7 +86,12 @@ const MainToolbar = ({
         onBlur={() => setDevicesAnchorEl(null)}
         endAdornment={
           <InputAdornment position="end">
-            <IconButton size="small" edge="end" onClick={() => setFilterAnchorEl(inputRef.current)}>
+            <IconButton
+              aria-label={t('sharedFilter')}
+              size="small"
+              edge="end"
+              onClick={() => setFilterAnchorEl(inputRef.current)}
+            >
               <Badge
                 color="info"
                 variant="dot"

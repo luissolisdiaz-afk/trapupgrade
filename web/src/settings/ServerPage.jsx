@@ -264,7 +264,7 @@ const ServerPage = () => {
                     {item.attributes[key] && (
                       <img
                         src={item.attributes[key]}
-                        alt=""
+                        alt={label}
                         style={{
                           maxHeight: 44,
                           maxWidth: 110,

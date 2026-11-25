@@ -174,7 +174,12 @@ const UserPage = () => {
                     endAdornment={
                       <InputAdornment position="end">
                         <TotpQrCodeButton email={item.email} totpKey={item.totpKey} />
-                        <IconButton size="small" edge="end" onClick={handleGenerateTotp}>
+                        <IconButton
+                          aria-label={t('sharedGenerate')}
+                          size="small"
+                          edge="end"
+                          onClick={handleGenerateTotp}
+                        >
                           <CachedIcon fontSize="small" />
                         </IconButton>
                         <IconButton

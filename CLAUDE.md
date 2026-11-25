@@ -27,7 +27,7 @@ Checkstyle prohíbe imports sin usar. Instalación necesita `schema/` y `templat
 - Equipos por usuario, edición restringida para clientes, geocercas con asignación de equipos, eventos con selector de equipos y exceso de velocidad (límite del mapa vía OSM/Overpass o velocidad propia).
 - Alertas de eventos por WhatsApp con Evolution API (número de la empresa configurado en Configuración → Servidor; notificador `evolution`).
 - Mantenimientos simples por perfil (distancia, horas, fecha), errores del servidor en español, reconexión del socket, compartir enlace sin error 409.
-- Accesibilidad según Web Interface Guidelines de Vercel (nombres en botones de icono, teclado, `lang`).
+- Accesibilidad según Web Interface Guidelines de Vercel (nombres en botones de icono, teclado, `lang`). Contraste WCAG AA (colores de texto en `textColor()` de `web/src/builder/style.js`, aviso/info más oscuros en modo claro), foco visible con teclado (tema MUI), enlace "Saltar al contenido" (`SkipLink`, menús marcados con `data-skip-nav`), texto alternativo en logos e imágenes.
 - Tarjeta de vehículo: resumen (velocidad, última señal, dirección) vinculado a "Información emergente"; patente visible.
 - Revisión automática en GitHub Actions (`.github/workflows/revision.yml`): compila y prueba `server/` (checkstyle incluido), lint y build de `web/`, y comprueba que `server-patch.patch` coincide con `server/`.
 

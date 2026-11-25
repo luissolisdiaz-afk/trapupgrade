@@ -48,6 +48,9 @@ const useStyles = makeStyles()(() => ({
       '&:hover': {
         backgroundColor: 'rgba(255, 255, 255, 0.08)',
       },
+      '&.Mui-focusVisible': {
+        outlineColor: '#fff',
+      },
     },
     '& .MuiListItemIcon-root': {
       color: '#9fb2d6',
@@ -135,10 +138,10 @@ const MainSidebar = () => {
   ];
 
   return (
-    <div className={classes.root}>
+    <div className={classes.root} data-skip-nav>
       <div className={classes.brand}>
         {logo ? (
-          <img className={classes.logo} src={logo} alt="" />
+          <img className={classes.logo} src={logo} alt={brandName} />
         ) : (
           <>
             <LocationOnIcon sx={{ fontSize: 40, color: '#2a73ff' }} />
@@ -155,7 +158,7 @@ const MainSidebar = () => {
           </>
         )}
       </div>
-      <List className={classes.list}>
+      <List component="nav" aria-label={t('sharedMenu')} className={classes.list}>
         {items
           .filter(
             (item) =>
@@ -166,6 +169,7 @@ const MainSidebar = () => {
             <ListItemButton
               key={item.key}
               selected={item.match(location.pathname)}
+              aria-current={item.match(location.pathname) ? 'page' : undefined}
               onClick={() => navigate(item.link)}
             >
               <ListItemIcon>{item.icon}</ListItemIcon>

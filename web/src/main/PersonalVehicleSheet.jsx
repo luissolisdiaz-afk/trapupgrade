@@ -81,7 +81,7 @@ const useStyles = makeStyles()((theme) => ({
   },
 }));
 
-const COLORS = { green: '#2e9e44', yellow: '#f5a623', gray: '#9e9e9e', red: '#d32f2f' };
+const COLORS = { green: '#2e9e44', yellow: '#d97b00', gray: '#757575', red: '#d32f2f' };
 
 const formatAgo = (seconds) => {
   if (seconds < 60) return `${Math.max(seconds, 1)} s`;

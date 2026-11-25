@@ -258,6 +258,7 @@ const ReportFilter = ({ children, onShow, onExport, onSchedule, deviceType, load
                 startAdornment={
                   <InputAdornment position="start">
                     <IconButton
+                      aria-label={t('reportPreviousPeriod')}
                       edge="start"
                       size="small"
                       disabled={loading || !validRange}
@@ -270,6 +271,7 @@ const ReportFilter = ({ children, onShow, onExport, onSchedule, deviceType, load
                 endAdornment={
                   <InputAdornment position="end">
                     <IconButton
+                      aria-label={t('reportNextPeriod')}
                       edge="end"
                       size="small"
                       disabled={loading || !validRange}

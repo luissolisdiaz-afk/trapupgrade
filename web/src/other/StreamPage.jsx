@@ -106,6 +106,7 @@ const StreamPage = () => {
             className={classes.channel}
           />
           <IconButton
+            aria-label={playing ? t('sharedStop') : t('sharedPlay')}
             edge="end"
             color={playing ? 'error' : 'primary'}
             onClick={() => {
