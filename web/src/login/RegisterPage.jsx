@@ -105,6 +105,7 @@ const RegisterPage = () => {
           name="email"
           value={email}
           autoComplete="email"
+          slotProps={{ htmlInput: { spellCheck: false, autoCapitalize: 'none' } }}
           onChange={(event) => setEmail(event.target.value)}
         />
         <PasswordField
@@ -112,7 +113,7 @@ const RegisterPage = () => {
           label={t('userPassword')}
           name="password"
           value={password}
-          autoComplete="current-password"
+          autoComplete="new-password"
           onChange={(event) => setPassword(event.target.value)}
         />
         {totpForce && (

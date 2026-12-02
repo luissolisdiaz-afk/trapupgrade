@@ -94,6 +94,7 @@ const ResetPasswordPage = () => {
             name="email"
             value={email}
             autoComplete="email"
+            slotProps={{ htmlInput: { spellCheck: false, autoCapitalize: 'none' } }}
             onChange={(event) => setEmail(event.target.value)}
           />
         ) : (

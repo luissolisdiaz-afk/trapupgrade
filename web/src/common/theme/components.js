@@ -65,6 +65,7 @@ export default {
   MuiTableCell: {
     styleOverrides: {
       root: ({ theme }) => ({
+        fontVariantNumeric: 'tabular-nums',
         '@media print': {
           color: theme.palette.alwaysDark.main,
         },
