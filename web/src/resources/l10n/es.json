@@ -42,6 +42,8 @@
     "sharedGeofence": "Geocerca",
     "sharedPoint": "Punto de Interés",
     "sharedPoints": "Puntos de Interés",
+    "sharedPointsHowTo": "Para crear uno, toca el botón del pin arriba a la izquierda del mapa y luego toca el lugar.",
+    "sharedPointsHint": "Los puntos de interés son lugares que quieres tener marcados en el mapa con su nombre, como tu bodega, un cliente o un taller. Solo se muestran como referencia; para recibir avisos al entrar o salir de un lugar usa Geocercas.",
     "sharedGeofences": "Geocercas",
     "sharedGeofenceHint": "Elige una forma para empezar a dibujar una GeoZona",
     "sharedCreateGeofence": "Crear geocerca",

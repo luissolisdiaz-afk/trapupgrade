@@ -89,6 +89,18 @@ const useStyles = makeStyles()((theme, { miniVariant }) => ({
   },
   mobileToolbar: {
     zIndex: 1,
+    backgroundColor: brand.navy,
+    backgroundImage: 'none',
+    color: brand.bone,
+    '& .MuiBreadcrumbs-root': {
+      color: brand.bone,
+    },
+    '& .MuiBreadcrumbs-separator, & .MuiBreadcrumbs-li:not(:last-child) .MuiTypography-root': {
+      color: '#AEB8C6',
+    },
+    '& .Mui-focusVisible': {
+      outlineColor: '#fff',
+    },
     '@media print': {
       display: 'none',
     },
@@ -122,7 +134,7 @@ const PageTitle = ({ breadcrumbs }) => {
           {t(breadcrumb)}
         </Typography>
       ))}
-      <Typography variant="h6" color="textPrimary">
+      <Typography variant="h6" color="inherit">
         {t(breadcrumbs[breadcrumbs.length - 1])}
       </Typography>
     </Breadcrumbs>

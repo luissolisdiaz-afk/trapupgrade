@@ -3,6 +3,7 @@ export const brand = {
   // hoy son el turquesa de la marca (intenso, para que se lea sobre blanco).
   navy: '#1A1E24',
   navyHeader: '#242A33',
+  bone: '#F2F2ED',
   blue: '#2A9D9A',
   blueDark: '#1F7A78',
   blueSoft: '#E2F4F3',

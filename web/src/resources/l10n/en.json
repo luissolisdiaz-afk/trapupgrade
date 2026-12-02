@@ -42,6 +42,8 @@
     "sharedGeofence": "Geofence",
     "sharedPoint": "Point of Interest",
     "sharedPoints": "Points of Interest",
+    "sharedPointsHowTo": "To create one, tap the pin button at the top left of the map and then tap the place.",
+    "sharedPointsHint": "Points of interest are places you want marked on the map with their name, such as your warehouse, a customer or a workshop. They are only a reference; to get alerts when entering or leaving a place, use Geofences.",
     "sharedGeofences": "Geofences",
     "sharedGeofenceHint": "Choose a shape to start drawing a geofence.",
     "sharedCreateGeofence": "Create Geofence",

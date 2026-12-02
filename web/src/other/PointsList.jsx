@@ -1,11 +1,29 @@
 import { Fragment } from 'react';
-import { Divider, List, ListItemButton, ListItemText } from '@mui/material';
+import { Box, Divider, List, ListItemButton, ListItemText, Typography } from '@mui/material';
+import PlaceIcon from '@mui/icons-material/Place';
 
 import CollectionActions from '../settings/components/CollectionActions';
 import { useRestriction } from '../common/util/permissions';
+import { useTranslation } from '../common/components/LocalizationProvider';
 
 const PointsList = ({ items, onPointSelected, onReload }) => {
   const readonly = useRestriction('readonly');
+  const t = useTranslation();
+
+  // Sin puntos todavia: explica para que sirven y como crear el primero.
+  if (!items.length) {
+    return (
+      <Box sx={{ p: 3, textAlign: 'center', color: 'text.secondary' }}>
+        <PlaceIcon sx={{ fontSize: 40, color: 'secondary.main', mb: 1 }} />
+        <Typography variant="body2">{t('sharedPointsHint')}</Typography>
+        {!readonly && (
+          <Typography variant="body2" sx={{ mt: 1.5 }}>
+            {t('sharedPointsHowTo')}
+          </Typography>
+        )}
+      </Box>
+    );
+  }
 
   return (
     <List sx={{ flexGrow: 1, overflow: 'auto' }}>
