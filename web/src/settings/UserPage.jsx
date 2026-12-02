@@ -158,12 +158,19 @@ const UserPage = () => {
                 value={item.email || ''}
                 onChange={(e) => setItem({ ...item, email: e.target.value })}
                 label={t('userEmail')}
+                type="email"
+                name="email"
+                autoComplete="email"
+                slotProps={{ htmlInput: { spellCheck: false, autoCapitalize: 'none' } }}
                 disabled={fixedEmail && item.id === currentUser.id}
               />
               <TextField
                 value={item.phone || ''}
                 onChange={(e) => setItem({ ...item, phone: e.target.value })}
                 label={t('sharedPhone')}
+                type="tel"
+                name="phone"
+                autoComplete="tel"
                 placeholder={!admin && item.id === currentUser.id ? t('userPhoneAdd') : undefined}
                 helperText={!admin && item.id === currentUser.id ? t('userPhoneHelp') : undefined}
                 onClick={
@@ -219,6 +226,7 @@ const UserPage = () => {
                           <CachedIcon fontSize="small" />
                         </IconButton>
                         <IconButton
+                          aria-label={t('sharedRemove')}
                           size="small"
                           edge="end"
                           onClick={() => setItem({ ...item, totpKey: null })}
@@ -545,6 +553,9 @@ const UserPage = () => {
                   value={deleteEmail}
                   onChange={(e) => setDeleteEmail(e.target.value)}
                   label={t('userEmail')}
+                  type="email"
+                  autoComplete="off"
+                  slotProps={{ htmlInput: { spellCheck: false, autoCapitalize: 'none' } }}
                   error={deleteFailed}
                 />
                 <Button
@@ -566,6 +577,8 @@ const UserPage = () => {
             value={revokeToken}
             onChange={(e) => setRevokeToken(e.target.value)}
             label={t('userToken')}
+            autoComplete="off"
+            slotProps={{ htmlInput: { spellCheck: false } }}
             autoFocus
             fullWidth
           />

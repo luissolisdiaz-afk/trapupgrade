@@ -121,6 +121,8 @@ const DevicePage = () => {
                   value={item.uniqueId || ''}
                   onChange={(event) => setItem({ ...item, uniqueId: event.target.value })}
                   label={t('deviceIdentifier')}
+                  autoComplete="off"
+                  slotProps={{ htmlInput: { spellCheck: false } }}
                   helperText={t('deviceIdentifierHelp')}
                   disabled={Boolean(uniqueId)}
                 />
@@ -143,6 +145,8 @@ const DevicePage = () => {
                   value={item.phone || ''}
                   onChange={(event) => setItem({ ...item, phone: event.target.value })}
                   label={t('sharedPhone')}
+                  type="tel"
+                  autoComplete="off"
                 />
               )}
               {admin && (
