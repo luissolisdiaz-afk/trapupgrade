@@ -70,6 +70,7 @@ const LoginPage = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const theme = useTheme();
+  const desktop = useMediaQuery(theme.breakpoints.up('md'));
   const t = useTranslation();
 
   const { languages, language, setLocalLanguage } = useLocalization();
@@ -226,10 +227,11 @@ const LoginPage = () => {
               label={t('userEmail')}
               name="email"
               value={email}
-              autoComplete="email"
-              autoFocus={!email}
+              autoComplete="username"
+              autoFocus={desktop && !email}
+              slotProps={{ htmlInput: { spellCheck: false, autoCapitalize: 'none' } }}
               onChange={(e) => setEmail(e.target.value)}
-              helperText={failed && 'Invalid username or password'}
+              helperText={failed && t('loginFailed')}
             />
             <PasswordField
               required
@@ -238,7 +240,7 @@ const LoginPage = () => {
               name="password"
               value={password}
               autoComplete="current-password"
-              autoFocus={!!email}
+              autoFocus={desktop && !!email}
               onChange={(e) => setPassword(e.target.value)}
             />
             {codeEnabled && (
@@ -248,7 +250,8 @@ const LoginPage = () => {
                 label={t('loginTotpCode')}
                 name="code"
                 value={code}
-                type="number"
+                autoComplete="one-time-code"
+                slotProps={{ htmlInput: { inputMode: 'numeric', pattern: '[0-9]*' } }}
                 onChange={(e) => setCode(e.target.value)}
               />
             )}
