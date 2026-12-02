@@ -144,7 +144,7 @@ const BottomMenu = () => {
   };
 
   return (
-    <Paper square elevation={3}>
+    <Paper square elevation={3} sx={{ pb: 'env(safe-area-inset-bottom, 0px)', backgroundColor: brand.navy }}>
       <BottomNavigation value={currentSelection()} onChange={handleSelection} showLabels sx={navSx}>
         <BottomNavigationAction
           label={t('mapTitle')}

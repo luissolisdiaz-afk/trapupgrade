@@ -45,9 +45,10 @@ const useStyles = makeStyles()((theme) => ({
     zIndex: 5,
     left: 0,
     right: 0,
-    bottom: theme.dimensions.bottomBarHeight,
+    bottom: `calc(${theme.dimensions.bottomBarHeight}px + ${theme.dimensions.safeBottom})`,
     borderRadius: '20px 20px 0 0',
-    maxHeight: `calc(100vh - ${theme.dimensions.bottomBarHeight + 80}px)`,
+    // dvh: la altura visible real del celular (con o sin la barra del navegador)
+    maxHeight: `calc(100dvh - ${theme.dimensions.bottomBarHeight + 80}px - ${theme.dimensions.safeBottom} - env(safe-area-inset-top, 0px))`,
     overflowY: 'auto',
     overscrollBehavior: 'contain',
     padding: theme.spacing(1, 2, 2),
@@ -488,7 +489,18 @@ const PersonalVehicleSheet = ({ deviceId, position, onClose, desktop }) => {
         {/* 1. identificación y ubicación */}
         <div className={classes.row} style={{ alignItems: 'flex-start' }}>
           <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Typography variant="h6" fontWeight={700} noWrap>
+            <Typography
+              variant="h6"
+              fontWeight={700}
+              sx={{
+                lineHeight: 1.25,
+                display: '-webkit-box',
+                WebkitBoxOrient: 'vertical',
+                WebkitLineClamp: 2,
+                overflow: 'hidden',
+                overflowWrap: 'anywhere',
+              }}
+            >
               {device.name}
             </Typography>
             {plate && (
