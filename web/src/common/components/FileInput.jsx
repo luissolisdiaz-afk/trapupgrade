@@ -5,11 +5,11 @@ import InputAdornment from '@mui/material/InputAdornment';
 import CloseIcon from '@mui/icons-material/Close';
 import { useTranslation } from './LocalizationProvider';
 
-const FileInput = ({ placeholder, value, onChange, slotProps }) => {
+const FileInput = ({ placeholder, value, onChange, slotProps, disabled }) => {
   const t = useTranslation();
   const inputRef = useRef(null);
 
-  const openPicker = () => inputRef.current?.click();
+  const openPicker = () => !disabled && inputRef.current?.click();
 
   const handleChange = (event) => {
     onChange?.(event.target.files?.[0] || null);
@@ -26,12 +26,14 @@ const FileInput = ({ placeholder, value, onChange, slotProps }) => {
       <input
         ref={inputRef}
         type="file"
+        disabled={disabled}
         style={{ display: 'none' }}
         onChange={handleChange}
         {...slotProps?.htmlInput}
       />
       <TextField
-        value={value?.name ?? ''}
+        value={typeof value === 'string' ? value : (value?.name ?? '')}
+        disabled={disabled}
         placeholder={placeholder}
         onClick={openPicker}
         onKeyDown={(event) => {
@@ -51,6 +53,7 @@ const FileInput = ({ placeholder, value, onChange, slotProps }) => {
                   edge="end"
                   aria-label={t('sharedClear')}
                   onClick={handleClear}
+                  disabled={disabled}
                 >
                   <CloseIcon fontSize="small" />
                 </IconButton>

@@ -17,6 +17,7 @@ package org.traccar.media;
 
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
+import io.netty.handler.codec.TooLongFrameException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.traccar.database.CommandsManager;
@@ -38,6 +39,7 @@ public class VideoStreamManager {
     private static final Logger LOGGER = LoggerFactory.getLogger(VideoStreamManager.class);
 
     private static final int MAX_SEGMENTS = 5;
+    private static final int MAX_SEGMENT_SIZE = 5 * 1024 * 1024;
     private static final long IDLE_TIMEOUT_MS = 30_000;
     private static final long SWEEP_INTERVAL_SECONDS = 10;
 
@@ -132,14 +134,19 @@ public class VideoStreamManager {
             }
 
             if (currentSegment == null) {
-                currentSegment = Unpooled.buffer();
+                currentSegment = Unpooled.buffer(1024, MAX_SEGMENT_SIZE);
                 segmentTimestamp = timestamp;
                 if (segmentIndex == 0) {
                     firstTimestamp = timestamp;
                 }
             }
 
-            writer.write(currentSegment, nalData, timestamp - firstTimestamp, isKeyFrame, payloadType);
+            try {
+                writer.write(currentSegment, nalData, timestamp - firstTimestamp, isKeyFrame, payloadType);
+            } catch (IndexOutOfBoundsException e) {
+                release();
+                throw new TooLongFrameException(e);
+            }
         }
 
         private void finalizeSegment(long timestamp) {
