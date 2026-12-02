@@ -68,6 +68,8 @@ const useStyles = makeStyles()(() => ({
   },
   status: {
     margin: 12,
+    minHeight: 88,
+    boxSizing: 'border-box',
     padding: '12px 14px',
     borderRadius: 12,
     background: 'rgba(255, 255, 255, 0.06)',
@@ -145,7 +147,14 @@ const MainSidebar = () => {
       <div className={classes.brand}>
         {logo && <img className={classes.logo} src={logo} alt={brandName} />}
         {!logo && !customName && (
-          <img className={classes.logo} src={logoHorizontal} alt={brandName} />
+          // medidas fijas: el menu no salta hacia abajo cuando termina de cargar el logo
+          <img
+            className={classes.logo}
+            src={logoHorizontal}
+            alt={brandName}
+            width={162}
+            height={56}
+          />
         )}
         {!logo && customName && (
           <>

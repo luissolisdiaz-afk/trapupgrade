@@ -9,12 +9,14 @@ const SwipeConfirm = ({ label, color = 'error', onConfirm, disabled }) => {
   const trackRef = useRef(null);
   const startX = useRef(null);
   const [offset, setOffset] = useState(0);
+  const [dragging, setDragging] = useState(false);
 
   const maxOffset = () => (trackRef.current ? trackRef.current.clientWidth - HANDLE - 8 : 0);
 
   const onDown = (event) => {
     if (disabled) return;
     startX.current = event.clientX - offset;
+    setDragging(true);
     event.currentTarget.setPointerCapture(event.pointerId);
   };
   const onMove = (event) => {
@@ -24,8 +26,11 @@ const SwipeConfirm = ({ label, color = 'error', onConfirm, disabled }) => {
   const onUp = () => {
     if (startX.current === null) return;
     startX.current = null;
+    setDragging(false);
     if (offset >= maxOffset() * 0.9) {
       setOffset(0);
+      // vibracion corta en Android al confirmar (en iPhone no hace nada)
+      navigator.vibrate?.(15);
       onConfirm();
     } else {
       setOffset(0);
@@ -42,7 +47,8 @@ const SwipeConfirm = ({ label, color = 'error', onConfirm, disabled }) => {
         bgcolor: 'action.hover',
         overflow: 'hidden',
         userSelect: 'none',
-        touchAction: 'none',
+        // el dedo en vertical sigue moviendo la hoja; en horizontal arrastra el boton
+        touchAction: 'pan-y',
         opacity: disabled ? 0.5 : 1,
       }}
     >
@@ -58,6 +64,8 @@ const SwipeConfirm = ({ label, color = 'error', onConfirm, disabled }) => {
           justifyContent: 'center',
           pl: 6,
         }}
+        // el texto se desvanece a medida que se arrastra: se ve cuanto falta
+        style={{ opacity: 1 - Math.min(offset / (maxOffset() || 1), 1) * 0.8 }}
       >
         {label}
       </Typography>
@@ -76,10 +84,16 @@ const SwipeConfirm = ({ label, color = 'error', onConfirm, disabled }) => {
         onPointerMove={onMove}
         onPointerUp={onUp}
         onPointerCancel={onUp}
+        style={{
+          // transform y no "left": el navegador lo mueve sin recalcular la pagina y no se traba
+          transform: `translateX(${offset}px)`,
+          transition: dragging ? 'none' : 'transform 240ms cubic-bezier(0.32, 0.72, 0, 1)',
+        }}
         sx={{
           position: 'absolute',
           top: 4,
-          left: 4 + offset,
+          left: 4,
+          touchAction: 'pan-y',
           width: HANDLE,
           height: HANDLE,
           borderRadius: '50%',
@@ -88,13 +102,12 @@ const SwipeConfirm = ({ label, color = 'error', onConfirm, disabled }) => {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          cursor: 'grab',
+          cursor: dragging ? 'grabbing' : 'grab',
           '&:focus-visible': {
             outline: '3px solid',
             outlineColor: 'primary.main',
             outlineOffset: 2,
           },
-          transition: startX.current === null ? 'left 0.2s' : 'none',
         }}
       >
         <ChevronRightIcon />

@@ -1,6 +1,16 @@
 html,
 body {
   height: 100%;
+  /* La app maneja su propio scroll: sin "tirar para recargar" ni rebote de toda la pagina */
+  overscroll-behavior: none;
+}
+
+html {
+  /* Sin el destello gris/azul al tocar en el celular (cada control tiene su propia respuesta) */
+  -webkit-tap-highlight-color: transparent;
+  /* Sin agrandar letras solas al girar el celular */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
@@ -22,6 +32,27 @@ select,
 textarea,
 [role='button'] {
   touch-action: manipulation;
+}
+
+/* Al mantener el dedo sobre un boton no se selecciona su texto (el contenido si se puede copiar) */
+button,
+[role='button'],
+[role='tab'],
+.MuiBottomNavigationAction-root,
+.MuiChip-root {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* En pantallas tactiles los campos usan 16 px: con menos, el iPhone hace zoom al escribir y no vuelve */
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select,
+  .MuiInputBase-input {
+    font-size: 16px !important;
+  }
 }
 
 /* Quien pide menos movimiento en su sistema no ve animaciones ni transiciones */
@@ -47,4 +78,13 @@ textarea,
     height: auto !important;
     overflow: visible !important;
   }
+}
+
+/* Con viewport-fit=cover la app llega hasta el borde de la pantalla; el contenido se aparta
+   de la muesca/isla del iPhone y de los bordes redondeados al girar el celular */
+.root {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  box-sizing: border-box;
 }
