@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import dayjs from 'dayjs';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   Accordion,
@@ -158,12 +159,19 @@ const UserPage = () => {
                 value={item.email || ''}
                 onChange={(e) => setItem({ ...item, email: e.target.value })}
                 label={t('userEmail')}
+                type="email"
+                name="email"
+                autoComplete="email"
+                slotProps={{ htmlInput: { spellCheck: false, autoCapitalize: 'none' } }}
                 disabled={fixedEmail && item.id === currentUser.id}
               />
               <TextField
                 value={item.phone || ''}
                 onChange={(e) => setItem({ ...item, phone: e.target.value })}
                 label={t('sharedPhone')}
+                type="tel"
+                name="phone"
+                autoComplete="tel"
                 placeholder={!admin && item.id === currentUser.id ? t('userPhoneAdd') : undefined}
                 helperText={!admin && item.id === currentUser.id ? t('userPhoneHelp') : undefined}
                 onClick={
@@ -210,10 +218,16 @@ const UserPage = () => {
                     endAdornment={
                       <InputAdornment position="end">
                         <TotpQrCodeButton email={item.email} totpKey={item.totpKey} />
-                        <IconButton size="small" edge="end" onClick={handleGenerateTotp}>
+                        <IconButton
+                          aria-label={t('sharedGenerate')}
+                          size="small"
+                          edge="end"
+                          onClick={handleGenerateTotp}
+                        >
                           <CachedIcon fontSize="small" />
                         </IconButton>
                         <IconButton
+                          aria-label={t('sharedRemove')}
                           size="small"
                           edge="end"
                           onClick={() => setItem({ ...item, totpKey: null })}
@@ -392,10 +406,14 @@ const UserPage = () => {
               <TextField
                 label={t('userExpirationTime')}
                 type="date"
-                value={item.expirationTime ? item.expirationTime.split('T')[0] : '2099-01-01'}
+                value={
+                  item.expirationTime
+                    ? dayjs(item.expirationTime).format('YYYY-MM-DD')
+                    : '2099-01-01'
+                }
                 onChange={(e) => {
                   if (e.target.value) {
-                    setItem({ ...item, expirationTime: new Date(e.target.value).toISOString() });
+                    setItem({ ...item, expirationTime: dayjs(e.target.value).toISOString() });
                   }
                 }}
                 disabled={!manager}
@@ -540,6 +558,9 @@ const UserPage = () => {
                   value={deleteEmail}
                   onChange={(e) => setDeleteEmail(e.target.value)}
                   label={t('userEmail')}
+                  type="email"
+                  autoComplete="off"
+                  slotProps={{ htmlInput: { spellCheck: false, autoCapitalize: 'none' } }}
                   error={deleteFailed}
                 />
                 <Button
@@ -561,6 +582,8 @@ const UserPage = () => {
             value={revokeToken}
             onChange={(e) => setRevokeToken(e.target.value)}
             label={t('userToken')}
+            autoComplete="off"
+            slotProps={{ htmlInput: { spellCheck: false } }}
             autoFocus
             fullWidth
           />

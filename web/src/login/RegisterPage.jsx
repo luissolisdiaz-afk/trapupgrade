@@ -77,7 +77,11 @@ const RegisterPage = () => {
       <div className={classes.container}>
         <div className={classes.header}>
           {!server.newServer && (
-            <IconButton color="primary" onClick={() => navigate('/login')}>
+            <IconButton
+              aria-label={t('sharedBack')}
+              color="primary"
+              onClick={() => navigate('/login')}
+            >
               <BackIcon />
             </IconButton>
           )}
@@ -101,6 +105,7 @@ const RegisterPage = () => {
           name="email"
           value={email}
           autoComplete="email"
+          slotProps={{ htmlInput: { spellCheck: false, autoCapitalize: 'none' } }}
           onChange={(event) => setEmail(event.target.value)}
         />
         <PasswordField
@@ -108,7 +113,7 @@ const RegisterPage = () => {
           label={t('userPassword')}
           name="password"
           value={password}
-          autoComplete="current-password"
+          autoComplete="new-password"
           onChange={(event) => setPassword(event.target.value)}
         />
         {totpForce && (

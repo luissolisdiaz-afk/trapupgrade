@@ -39,6 +39,9 @@ const darkDrawer = {
       backgroundColor: 'rgba(255, 255, 255, 0.08)',
     },
   },
+  '& .Mui-focusVisible': {
+    outlineColor: '#fff',
+  },
   '& .MuiListItemButton-root.Mui-selected, & .MuiListItemButton-root.Mui-selected:hover': {
     background: 'linear-gradient(90deg, #0b5fe8, #0a45c9)',
     color: '#fff',
@@ -130,6 +133,7 @@ const PageLayout = ({ menu, breadcrumbs, children }) => {
   const { classes } = useStyles({ miniVariant });
   const theme = useTheme();
   const navigate = useNavigate();
+  const t = useTranslation();
 
   const desktop = useMediaQuery(theme.breakpoints.up('md'));
 
@@ -144,6 +148,7 @@ const PageLayout = ({ menu, breadcrumbs, children }) => {
       {desktop ? (
         <Drawer
           variant="permanent"
+          data-skip-nav
           className={classes.desktopDrawer}
           slotProps={{ paper: { className: classes.desktopDrawer } }}
         >
@@ -151,6 +156,7 @@ const PageLayout = ({ menu, breadcrumbs, children }) => {
             {!miniVariant && (
               <>
                 <IconButton
+                  aria-label={t('sharedBack')}
                   color="inherit"
                   edge="start"
                   sx={{ mr: 2 }}
@@ -162,6 +168,7 @@ const PageLayout = ({ menu, breadcrumbs, children }) => {
               </>
             )}
             <IconButton
+              aria-label={t('sharedMenu')}
               color="inherit"
               edge="start"
               sx={{ ml: miniVariant ? -2 : 'auto' }}
@@ -175,7 +182,7 @@ const PageLayout = ({ menu, breadcrumbs, children }) => {
             </IconButton>
           </Toolbar>
           <Divider />
-          {menu}
+          <nav aria-label={t('sharedMenu')}>{menu}</nav>
         </Drawer>
       ) : (
         <Drawer
@@ -191,6 +198,7 @@ const PageLayout = ({ menu, breadcrumbs, children }) => {
         <AppBar className={classes.mobileToolbar} position="static" color="inherit">
           <Toolbar>
             <IconButton
+              aria-label={t('sharedMenu')}
               color="inherit"
               edge="start"
               sx={{ mr: 2 }}

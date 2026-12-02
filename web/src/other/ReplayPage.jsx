@@ -24,7 +24,7 @@ import MapScale from '../map/MapScale';
 import BackIcon from '../common/components/BackIcon';
 import fetchOrThrow from '../common/util/fetchOrThrow';
 import MapOverlay from '../map/overlay/MapOverlay';
-import { brand, blueGradient } from '../builder/style';
+import { brand, blueGradient, textColor } from '../builder/style';
 
 const useStyles = makeStyles()((theme) => ({
   root: {
@@ -214,10 +214,14 @@ const ReplayPage = () => {
             </Typography>
             {loaded && (
               <>
-                <IconButton onClick={handleDownload}>
+                <IconButton aria-label={t('sharedDownload')} onClick={handleDownload}>
                   <DownloadIcon />
                 </IconButton>
-                <IconButton edge="end" onClick={() => setFilterOpen((open) => !open)}>
+                <IconButton
+                  aria-label={t('sharedFilter')}
+                  edge="end"
+                  onClick={() => setFilterOpen((open) => !open)}
+                >
                   <TuneIcon />
                 </IconButton>
               </>
@@ -227,7 +231,12 @@ const ReplayPage = () => {
         <Paper className={classes.content} sx={{ borderRadius: '0 0 16px 16px' }} square>
           {loaded && !filterOpen && (
             <>
-              <Typography variant="subtitle1" align="center" fontWeight={700} color={brand.navy}>
+              <Typography
+                variant="subtitle1"
+                align="center"
+                fontWeight={700}
+                sx={{ color: (theme) => textColor(theme, 'navy') }}
+              >
                 {deviceName}
               </Typography>
               <Slider
@@ -246,12 +255,14 @@ const ReplayPage = () => {
               <div className={classes.controls}>
                 <Typography variant="caption">{`${index + 1}/${positions.length}`}</Typography>
                 <IconButton
+                  aria-label={t('sharedPrevious')}
                   onClick={() => setIndex((index) => index - 1)}
                   disabled={playing || index <= 0}
                 >
                   <FastRewindIcon />
                 </IconButton>
                 <IconButton
+                  aria-label={playing ? t('sharedPause') : t('sharedPlay')}
                   onClick={() => setPlaying(!playing)}
                   disabled={index >= positions.length - 1}
                   sx={{
@@ -264,6 +275,7 @@ const ReplayPage = () => {
                   {playing ? <PauseIcon /> : <PlayArrowIcon />}
                 </IconButton>
                 <IconButton
+                  aria-label={t('sharedNext')}
                   onClick={() => setIndex((index) => index + 1)}
                   disabled={playing || index >= positions.length - 1}
                 >

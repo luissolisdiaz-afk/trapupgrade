@@ -94,12 +94,16 @@ const MainTopBar = ({ toolbarProps, onEventsClick, showSearch }) => {
         </div>
       )}
       <div className={classes.spacer} />
-      <IconButton onClick={onEventsClick}>
+      <IconButton aria-label={t('sharedNotifications')} onClick={onEventsClick}>
         <Badge color="error" badgeContent={eventCount} max={99}>
           <NotificationsIcon />
         </Badge>
       </IconButton>
-      <IconButton onClick={(e) => setAnchorEl(e.currentTarget)} sx={{ p: 0 }}>
+      <IconButton
+        aria-label={t('sharedAccountMenu')}
+        onClick={(e) => setAnchorEl(e.currentTarget)}
+        sx={{ p: 0 }}
+      >
         <Avatar sx={{ bgcolor: '#0f2147', width: 40, height: 40, fontSize: 16 }}>
           {initials(user.name)}
         </Avatar>

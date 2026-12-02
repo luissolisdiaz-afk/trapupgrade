@@ -70,6 +70,7 @@ const LoginPage = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const theme = useTheme();
+  const desktop = useMediaQuery(theme.breakpoints.up('md'));
   const t = useTranslation();
 
   const { languages, language, setLocalLanguage } = useLocalization();
@@ -171,7 +172,11 @@ const LoginPage = () => {
     <LoginLayout>
       <div className={classes.options}>
         {nativeEnvironment && changeEnabled && (
-          <IconButton color="primary" onClick={() => navigate('/change-server')}>
+          <IconButton
+            aria-label={t('settingsServer')}
+            color="primary"
+            onClick={() => navigate('/change-server')}
+          >
             <Tooltip
               title={`${t('settingsServer')}: ${window.location.hostname}`}
               open={showServerTooltip}
@@ -182,7 +187,11 @@ const LoginPage = () => {
           </IconButton>
         )}
         {!nativeEnvironment && (
-          <IconButton color="primary" onClick={() => setShowQr(true)}>
+          <IconButton
+            aria-label={t('sharedQrCode')}
+            color="primary"
+            onClick={() => setShowQr(true)}
+          >
             <QrCode2Icon />
           </IconButton>
         )}
@@ -218,10 +227,11 @@ const LoginPage = () => {
               label={t('userEmail')}
               name="email"
               value={email}
-              autoComplete="email"
-              autoFocus={!email}
+              autoComplete="username"
+              autoFocus={desktop && !email}
+              slotProps={{ htmlInput: { spellCheck: false, autoCapitalize: 'none' } }}
               onChange={(e) => setEmail(e.target.value)}
-              helperText={failed && 'Invalid username or password'}
+              helperText={failed && t('loginFailed')}
             />
             <PasswordField
               required
@@ -230,7 +240,7 @@ const LoginPage = () => {
               name="password"
               value={password}
               autoComplete="current-password"
-              autoFocus={!!email}
+              autoFocus={desktop && !!email}
               onChange={(e) => setPassword(e.target.value)}
             />
             {codeEnabled && (
@@ -240,7 +250,8 @@ const LoginPage = () => {
                 label={t('loginTotpCode')}
                 name="code"
                 value={code}
-                type="number"
+                autoComplete="one-time-code"
+                slotProps={{ htmlInput: { inputMode: 'numeric', pattern: '[0-9]*' } }}
                 onChange={(e) => setCode(e.target.value)}
               />
             )}
@@ -269,6 +280,8 @@ const LoginPage = () => {
           <div className={classes.extraContainer}>
             {registrationEnabled && (
               <Link
+                component="button"
+                type="button"
                 onClick={() => navigate('/register')}
                 className={classes.link}
                 underline="none"
@@ -279,6 +292,8 @@ const LoginPage = () => {
             )}
             {emailEnabled && (
               <Link
+                component="button"
+                type="button"
                 onClick={() => navigate('/reset-password')}
                 className={classes.link}
                 underline="none"

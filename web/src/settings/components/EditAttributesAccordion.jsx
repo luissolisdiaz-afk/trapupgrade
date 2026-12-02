@@ -159,6 +159,7 @@ const EditAttributesAccordion = ({
                   label={getAttributeName(key, dataType)}
                 />
                 <IconButton
+                  aria-label={t('sharedRemove')}
                   size="small"
                   className={classes.removeButton}
                   onClick={() => deleteAttribute(key)}
@@ -179,7 +180,12 @@ const EditAttributesAccordion = ({
                 autoFocus={focusAttribute === key}
                 endAdornment={
                   <InputAdornment position="end">
-                    <IconButton size="small" edge="end" onClick={() => deleteAttribute(key)}>
+                    <IconButton
+                      aria-label={t('sharedRemove')}
+                      size="small"
+                      edge="end"
+                      onClick={() => deleteAttribute(key)}
+                    >
                       <CloseIcon fontSize="small" />
                     </IconButton>
                   </InputAdornment>

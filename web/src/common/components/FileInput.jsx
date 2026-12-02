@@ -3,11 +3,13 @@ import TextField from '@mui/material/TextField';
 import IconButton from '@mui/material/IconButton';
 import InputAdornment from '@mui/material/InputAdornment';
 import CloseIcon from '@mui/icons-material/Close';
+import { useTranslation } from './LocalizationProvider';
 
-const FileInput = ({ placeholder, value, onChange, slotProps }) => {
+const FileInput = ({ placeholder, value, onChange, slotProps, disabled }) => {
+  const t = useTranslation();
   const inputRef = useRef(null);
 
-  const openPicker = () => inputRef.current?.click();
+  const openPicker = () => !disabled && inputRef.current?.click();
 
   const handleChange = (event) => {
     onChange?.(event.target.files?.[0] || null);
@@ -24,27 +26,41 @@ const FileInput = ({ placeholder, value, onChange, slotProps }) => {
       <input
         ref={inputRef}
         type="file"
+        disabled={disabled}
         style={{ display: 'none' }}
         onChange={handleChange}
         {...slotProps?.htmlInput}
       />
       <TextField
-        value={value?.name ?? ''}
+        value={typeof value === 'string' ? value : (value?.name ?? '')}
+        disabled={disabled}
         placeholder={placeholder}
         onClick={openPicker}
+        onKeyDown={(event) => {
+          if (event.target.tagName === 'INPUT' && (event.key === 'Enter' || event.key === ' ')) {
+            event.preventDefault();
+            openPicker();
+          }
+        }}
         slotProps={{
           input: {
             readOnly: true,
             sx: { cursor: 'pointer' },
             endAdornment: value && (
               <InputAdornment position="end">
-                <IconButton size="small" edge="end" onClick={handleClear}>
+                <IconButton
+                  size="small"
+                  edge="end"
+                  aria-label={t('sharedClear')}
+                  onClick={handleClear}
+                  disabled={disabled}
+                >
                   <CloseIcon fontSize="small" />
                 </IconButton>
               </InputAdornment>
             ),
           },
-          htmlInput: { sx: { cursor: 'pointer' } },
+          htmlInput: { sx: { cursor: 'pointer' }, 'aria-label': placeholder },
         }}
       />
     </>

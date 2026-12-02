@@ -3,6 +3,7 @@ import { Collapse, Divider, List, ListItemButton, ListItemIcon, ListItemText } f
 import ExpandLess from '@mui/icons-material/ExpandLess';
 import ExpandMore from '@mui/icons-material/ExpandMore';
 import TuneIcon from '@mui/icons-material/Tune';
+import PlaceIcon from '@mui/icons-material/Place';
 import DrawIcon from '@mui/icons-material/Draw';
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import FolderIcon from '@mui/icons-material/Folder';
@@ -158,6 +159,14 @@ const SettingsMenu = () => {
                 selected={location.pathname.startsWith('/settings/attribute')}
               />
             )}
+            <MenuItem
+              title={t('sharedPoints')}
+              link="/points"
+              icon={<PlaceIcon />}
+              selected={
+                location.pathname === '/points' || location.pathname.startsWith('/settings/point')
+              }
+            />
           </>
         )}
         {billingLink && (

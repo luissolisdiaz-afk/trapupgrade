@@ -36,7 +36,7 @@ const ResetPasswordPage = () => {
   const t = useTranslation();
 
   const [searchParams] = useSearchParams();
-  const token = searchParams.get('passwordReset');
+  const token = searchParams.get('token');
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -75,7 +75,11 @@ const ResetPasswordPage = () => {
     <LoginLayout>
       <div className={classes.container}>
         <div className={classes.header}>
-          <IconButton color="primary" onClick={() => navigate('/login')}>
+          <IconButton
+            aria-label={t('sharedBack')}
+            color="primary"
+            onClick={() => navigate('/login')}
+          >
             <BackIcon />
           </IconButton>
           <Typography className={classes.title} color="primary">
@@ -90,6 +94,7 @@ const ResetPasswordPage = () => {
             name="email"
             value={email}
             autoComplete="email"
+            slotProps={{ htmlInput: { spellCheck: false, autoCapitalize: 'none' } }}
             onChange={(event) => setEmail(event.target.value)}
           />
         ) : (

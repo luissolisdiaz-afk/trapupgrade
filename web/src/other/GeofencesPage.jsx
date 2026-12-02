@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { Divider, Typography, IconButton, Toolbar, Paper } from '@mui/material';
 import useMediaQuery from '@mui/material/useMediaQuery';
@@ -105,6 +105,7 @@ const GeofencesPage = () => {
   const desktop = useMediaQuery(theme.breakpoints.up('md'));
 
   const [selectedGeofenceId, setSelectedGeofenceId] = useState();
+  const fileInputRef = useRef(null);
 
   const handleFile = (event) => {
     const files = Array.from(event.target.files);
@@ -137,20 +138,22 @@ const GeofencesPage = () => {
   };
 
   const uploadButton = (
-    <label htmlFor="upload-gpx">
+    <>
       <input
+        ref={fileInputRef}
         accept=".gpx"
-        id="upload-gpx"
         type="file"
         className={classes.fileInput}
+        tabIndex={-1}
+        aria-hidden="true"
         onChange={handleFile}
       />
-      <IconButton edge="end" component="span" onClick={() => {}}>
-        <Tooltip title={t('sharedUpload')}>
+      <Tooltip title={t('sharedUpload')}>
+        <IconButton edge="end" onClick={() => fileInputRef.current?.click()}>
           <UploadFileIcon />
-        </Tooltip>
-      </IconButton>
-    </label>
+        </IconButton>
+      </Tooltip>
+    </>
   );
 
   const mapContent = (
@@ -202,20 +205,7 @@ const GeofencesPage = () => {
             <Typography variant="h6" className={classes.title}>
               {t('sharedGeofences')}
             </Typography>
-            <label htmlFor="upload-gpx">
-              <input
-                accept=".gpx"
-                id="upload-gpx"
-                type="file"
-                className={classes.fileInput}
-                onChange={handleFile}
-              />
-              <IconButton edge="end" component="span" onClick={() => {}}>
-                <Tooltip title={t('sharedUpload')}>
-                  <UploadFileIcon />
-                </Tooltip>
-              </IconButton>
-            </label>
+            {uploadButton}
           </Toolbar>
           <Divider />
           <GeofencesList onGeofenceSelected={setSelectedGeofenceId} />

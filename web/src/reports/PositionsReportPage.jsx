@@ -94,6 +94,7 @@ const PositionsReportPage = () => {
           [...keyList, ...keySet].map((key) => [key, positionAttributes[key]?.name || key]),
         );
         setItems(data);
+        setSelectedItem(null);
       } finally {
         setLoading(false);
       }
@@ -189,6 +190,7 @@ const PositionsReportPage = () => {
                     <TableCell className={classes.columnAction} padding="none">
                       {selectedItem === item ? (
                         <IconButton
+                          aria-label={t('sharedHideFromMap')}
                           size="small"
                           onClick={() => setSelectedItem(null)}
                           ref={selectedRef}
@@ -196,7 +198,11 @@ const PositionsReportPage = () => {
                           <GpsFixedIcon fontSize="small" />
                         </IconButton>
                       ) : (
-                        <IconButton size="small" onClick={() => setSelectedItem(item)}>
+                        <IconButton
+                          aria-label={t('sharedShowOnMap')}
+                          size="small"
+                          onClick={() => setSelectedItem(item)}
+                        >
                           <LocationSearchingIcon fontSize="small" />
                         </IconButton>
                       )}

@@ -7,6 +7,7 @@ import BottomMenu from './common/components/BottomMenu';
 import SocketController from './SocketController';
 import CachingController from './CachingController';
 import { useCatch, useAsyncTask } from './reactHelper';
+import SkipLink from './common/components/SkipLink';
 import { sessionActions } from './store';
 import UpdateController from './UpdateController';
 import MotionController from './main/MotionController';
@@ -20,6 +21,9 @@ const useStyles = makeStyles()(() => ({
   page: {
     flexGrow: 1,
     overflow: 'auto',
+    '&:focus': {
+      outline: 'none',
+    },
   },
   menu: {
     zIndex: 4,
@@ -106,9 +110,10 @@ const App = () => {
       <CachingController />
       <UpdateController />
       <MotionController />
-      <div className={classes.page}>
+      <SkipLink targetId="main-content" />
+      <main id="main-content" tabIndex={-1} className={classes.page}>
         <Outlet />
-      </div>
+      </main>
       {!desktop && !features.disableTabs && (
         <div className={classes.menu}>
           <BottomMenu />

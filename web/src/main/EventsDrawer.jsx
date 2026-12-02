@@ -53,6 +53,7 @@ const EventsDrawer = ({ open, onClose }) => {
           {t('reportEvents')}
         </Typography>
         <IconButton
+          aria-label={t('sharedClearAll')}
           size="small"
           color="inherit"
           onClick={() => dispatch(eventsActions.deleteAll())}
@@ -72,6 +73,7 @@ const EventsDrawer = ({ open, onClose }) => {
               secondary={formatTime(event.eventTime, 'seconds')}
             />
             <IconButton
+              aria-label={t('sharedRemove')}
               size="small"
               onClick={(e) => {
                 e.stopPropagation();
