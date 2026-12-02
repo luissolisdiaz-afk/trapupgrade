@@ -23,17 +23,33 @@ export const formatBoolean = (value, t) => (value ? t('sharedYes') : t('sharedNo
 
 export const formatNumber = (value, precision = 1) => Number(value.toFixed(precision));
 
+// Numeros con el separador decimal del idioma del navegador (12,50 en español), igual que las fechas.
+const fixedFormats = {};
+const formatFixed = (value, digits) => {
+  if (!fixedFormats[digits]) {
+    fixedFormats[digits] = new Intl.NumberFormat(undefined, {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    });
+  }
+  return fixedFormats[digits].format(value);
+};
+
+// Espacio sin salto entre la cifra y la unidad, para que "12,5 km/h" no quede partido en dos lineas.
+const withUnit = (value, unit) => `${value}\u00a0${unit}`;
+
 export const formatPercentage = (value) => `${value}%`;
 
-export const formatTemperature = (value) => `${value.toFixed(1)}°C`;
+export const formatTemperature = (value) => `${formatFixed(value, 1)}\u00a0°C`;
 
-export const formatVoltage = (value, t) => `${value.toFixed(2)} ${t('sharedVoltAbbreviation')}`;
+export const formatVoltage = (value, t) =>
+  withUnit(formatFixed(value, 2), t('sharedVoltAbbreviation'));
 
 export const formatEnergy = (value, t) =>
-  `${value.toFixed(2)} ${t('sharedKilowattHourAbbreviation')}`;
+  withUnit(formatFixed(value, 2), t('sharedKilowattHourAbbreviation'));
 
 export const formatConsumption = (value, t) =>
-  `${value.toFixed(2)} ${t('sharedLiterPerHourAbbreviation')}`;
+  withUnit(formatFixed(value, 2), t('sharedLiterPerHourAbbreviation'));
 
 export const formatTime = (value, format) => {
   if (value) {
@@ -86,16 +102,16 @@ export const formatCourse = (value) => {
 };
 
 export const formatDistance = (value, unit, t) =>
-  `${distanceFromMeters(value, unit).toFixed(2)} ${distanceUnitString(unit, t)}`;
+  withUnit(formatFixed(distanceFromMeters(value, unit), 2), distanceUnitString(unit, t));
 
 export const formatAltitude = (value, unit, t) =>
-  `${altitudeFromMeters(value, unit).toFixed(2)} ${altitudeUnitString(unit, t)}`;
+  withUnit(formatFixed(altitudeFromMeters(value, unit), 2), altitudeUnitString(unit, t));
 
 export const formatSpeed = (value, unit, t) =>
-  `${speedFromKnots(value, unit).toFixed(2)} ${speedUnitString(unit, t)}`;
+  withUnit(formatFixed(speedFromKnots(value, unit), 2), speedUnitString(unit, t));
 
 export const formatVolume = (value, unit, t) =>
-  `${volumeFromLiters(value, unit).toFixed(2)} ${volumeUnitString(unit, t)}`;
+  withUnit(formatFixed(volumeFromLiters(value, unit), 2), volumeUnitString(unit, t));
 
 export const formatNumericHours = (value, t) => {
   const hours = Math.floor(value / 3600000);

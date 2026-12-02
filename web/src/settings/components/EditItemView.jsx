@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   Container,
@@ -33,6 +33,24 @@ const EditItemView = ({
 
   const { id } = useParams();
   const [saving, setSaving] = useState(false);
+
+  // Avisa antes de cerrar o recargar la pestaña si hay cambios sin guardar.
+  const initialItemRef = useRef(null);
+  if (item && initialItemRef.current === null) {
+    initialItemRef.current = JSON.stringify(item);
+  }
+  const dirty = Boolean(item) && !saving && JSON.stringify(item) !== initialItemRef.current;
+  useEffect(() => {
+    if (!dirty) {
+      return undefined;
+    }
+    const handleBeforeUnload = (event) => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [dirty]);
 
   useAsyncTask(
     async ({ signal }) => {
