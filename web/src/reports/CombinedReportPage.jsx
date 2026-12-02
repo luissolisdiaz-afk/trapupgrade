@@ -172,11 +172,19 @@ const CombinedReportPage = () => {
                       <TableCell className={classes.columnAction} padding="none">
                         {(event.positionId &&
                           (selected?.event === event ? (
-                            <IconButton size="small" onClick={() => setSelected(null)}>
+                            <IconButton
+                              aria-label={t('sharedHideFromMap')}
+                              size="small"
+                              onClick={() => setSelected(null)}
+                            >
                               <GpsFixedIcon fontSize="small" />
                             </IconButton>
                           ) : (
-                            <IconButton size="small" onClick={() => setSelected({ item, event })}>
+                            <IconButton
+                              aria-label={t('sharedShowOnMap')}
+                              size="small"
+                              onClick={() => setSelected({ item, event })}
+                            >
                               <LocationSearchingIcon fontSize="small" />
                             </IconButton>
                           ))) ||

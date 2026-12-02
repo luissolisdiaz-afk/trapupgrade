@@ -75,7 +75,11 @@ const ResetPasswordPage = () => {
     <LoginLayout>
       <div className={classes.container}>
         <div className={classes.header}>
-          <IconButton color="primary" onClick={() => navigate('/login')}>
+          <IconButton
+            aria-label={t('sharedBack')}
+            color="primary"
+            onClick={() => navigate('/login')}
+          >
             <BackIcon />
           </IconButton>
           <Typography className={classes.title} color="primary">

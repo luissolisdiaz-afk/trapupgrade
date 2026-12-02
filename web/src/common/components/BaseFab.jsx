@@ -12,12 +12,12 @@ const useStyles = makeStyles()((theme) => ({
   },
 }));
 
-const BaseFab = ({ children, color = 'primary', onClick }) => {
+const BaseFab = ({ children, color = 'primary', onClick, label, pressed }) => {
   const { classes } = useStyles();
 
   return (
     <div className={classes.fab}>
-      <Fab size="medium" color={color} onClick={onClick}>
+      <Fab size="medium" color={color} aria-label={label} aria-pressed={pressed} onClick={onClick}>
         {children}
       </Fab>
     </div>

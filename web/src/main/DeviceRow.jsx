@@ -186,7 +186,7 @@ const DeviceRow = ({ devices, index, style }) => {
           style={{ background: item.status === 'online' ? '#35c759' : '#9e9e9e' }}
         />
         <ListItemAvatar>
-          <Avatar sx={{ bgcolor: item.status === 'online' ? '#2e9e44' : '#9e9e9e' }}>
+          <Avatar sx={{ bgcolor: item.status === 'online' ? '#2e9e44' : '#757575' }}>
             <img
               className={cx(classes.icon, !icon && classes.categoryIcon)}
               src={icon || fallbackIcon}

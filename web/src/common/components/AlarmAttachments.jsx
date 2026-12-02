@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Dialog, IconButton, Paper, Typography } from '@mui/material';
+import { ButtonBase, Dialog, IconButton, Paper, Typography } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import { makeStyles } from 'tss-react/mui';
@@ -34,7 +34,13 @@ const useStyles = makeStyles()((theme) => ({
     gridTemplateColumns: 'repeat(2, 1fr)',
     gap: theme.spacing(1),
   },
+  imageButton: {
+    display: 'block',
+    width: '100%',
+    borderRadius: theme.shape.borderRadius,
+  },
   image: {
+    display: 'block',
     width: '100%',
     aspectRatio: '16 / 9',
     objectFit: 'cover',
@@ -124,7 +130,11 @@ const AlarmAttachments = ({ deviceId, label, inline }) => {
         <Typography variant="subtitle1" className={classes.title}>
           {t('eventAttachments')}
         </Typography>
-        <IconButton size="small" onClick={() => setReload((value) => value + 1)}>
+        <IconButton
+          aria-label={t('sharedRefresh')}
+          size="small"
+          onClick={() => setReload((value) => value + 1)}
+        >
           <RefreshIcon fontSize="small" />
         </IconButton>
       </div>
@@ -143,18 +153,24 @@ const AlarmAttachments = ({ deviceId, label, inline }) => {
           />
         ))}
         {images.map((file) => (
-          <img
+          <ButtonBase
             key={file.name}
-            className={classes.image}
-            src={`${base}/${encodeURIComponent(file.name)}`}
-            alt={file.name}
-            loading="lazy"
+            className={classes.imageButton}
+            aria-label={`${t('sharedEnlarge')}: ${file.name}`}
             onClick={() => setZoom(file.name)}
-          />
+          >
+            <img
+              className={classes.image}
+              src={`${base}/${encodeURIComponent(file.name)}`}
+              alt={file.name}
+              loading="lazy"
+            />
+          </ButtonBase>
         ))}
       </div>
       <Dialog open={Boolean(zoom)} onClose={() => setZoom(null)} maxWidth="lg">
         <IconButton
+          aria-label={t('sharedClose')}
           onClick={() => setZoom(null)}
           sx={{ position: 'absolute', right: 8, top: 8, bgcolor: 'background.paper' }}
         >

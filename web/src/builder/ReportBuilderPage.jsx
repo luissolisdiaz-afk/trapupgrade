@@ -38,7 +38,7 @@ import { defaultWidgets, SOURCES } from './aggregate';
 import useBuilderData from './useBuilderData';
 import WidgetView, { KpiContent, typeIcon, widgetTitle } from './WidgetView';
 import WidgetDialog from './WidgetDialog';
-import { blueGradient, brand } from './style';
+import { blueGradient, brand, textColor } from './style';
 import MainSidebar from '../main/MainSidebar';
 
 const useStyles = makeStyles()((theme) => ({
@@ -328,6 +328,7 @@ const ReportBuilderPage = ({ readOnly = false }) => {
         </Button>
       </Tooltip>
       <IconButton
+        aria-label={t('sharedEdit')}
         size="small"
         sx={{ color: light ? '#fff' : 'inherit' }}
         onClick={() => setDialog(widget)}
@@ -335,6 +336,7 @@ const ReportBuilderPage = ({ readOnly = false }) => {
         <EditIcon fontSize="small" />
       </IconButton>
       <IconButton
+        aria-label={t('sharedRemove')}
         size="small"
         sx={{ color: light ? '#fff' : 'inherit' }}
         onClick={() => setWidgets((l) => l.filter((w) => w.id !== widget.id))}
@@ -349,7 +351,7 @@ const ReportBuilderPage = ({ readOnly = false }) => {
       <div className={classes.page}>
         <div className={classes.container}>
           {readOnly && (
-            <Typography variant="h5" fontWeight={700} color={brand.navy}>
+            <Typography variant="h5" fontWeight={700} sx={{ color: textColor(theme, 'navy') }}>
               {t('dashboardTitle')}
             </Typography>
           )}
@@ -563,7 +565,7 @@ const ReportBuilderPage = ({ readOnly = false }) => {
                       <div className={classes.kpiControls}>
                         <DragIndicatorIcon
                           fontSize="small"
-                          sx={{ cursor: 'grab', color: brand.muted }}
+                          sx={{ cursor: 'grab', color: textColor(theme, 'muted') }}
                         />
                         {controls(widget, false)}
                       </div>

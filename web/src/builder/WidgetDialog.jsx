@@ -68,7 +68,7 @@ const WidgetDialog = ({ open, widget, onClose, onSave }) => {
         <Typography variant="h6" fontWeight={700} sx={{ flex: 1 }}>
           {t('builderAddWidget')}
         </Typography>
-        <IconButton onClick={onClose}>
+        <IconButton aria-label={t('sharedClose')} onClick={onClose}>
           <CloseIcon />
         </IconButton>
       </Box>

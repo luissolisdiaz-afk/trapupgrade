@@ -481,7 +481,7 @@ const StatusCard = ({ deviceId, position, onClose, disableActions, desktopPaddin
           >
             <Card elevation={6} className={classes.card}>
               <div className={cx('draggable-header', classes.titleRow)}>
-                <Avatar sx={{ bgcolor: device.status === 'online' ? '#2e9e44' : '#9e9e9e' }}>
+                <Avatar sx={{ bgcolor: device.status === 'online' ? '#2e9e44' : '#757575' }}>
                   <img
                     className={classes.icon}
                     src={mapIcons[mapIconKey(device.category)]}
@@ -513,6 +513,7 @@ const StatusCard = ({ deviceId, position, onClose, disableActions, desktopPaddin
                   component="img"
                   sx={{ height: 120, mt: 1.5 }}
                   image={mediaUrl(device.uniqueId, deviceImage)}
+                  alt={device.name}
                 />
               )}
               {position && (

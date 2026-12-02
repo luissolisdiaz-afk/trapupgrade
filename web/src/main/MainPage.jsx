@@ -211,7 +211,7 @@ const MainPage = () => {
                   <Typography variant="subtitle1" fontWeight={700} sx={{ flex: 1 }}>
                     {t('deviceTitle')} ({filteredDevices.length})
                   </Typography>
-                  <IconButton size="small" onClick={refreshDevices}>
+                  <IconButton aria-label={t('sharedRefresh')} size="small" onClick={refreshDevices}>
                     <RefreshIcon />
                   </IconButton>
                 </div>
