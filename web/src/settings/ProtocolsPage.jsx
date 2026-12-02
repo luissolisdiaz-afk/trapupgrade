@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { useSelector } from 'react-redux';
 import {
   Button,
   Dialog,
@@ -6,7 +7,9 @@ import {
   DialogContent,
   DialogTitle,
   IconButton,
+  DialogContentText,
   MenuItem,
+  Switch,
   Table,
   TableBody,
   TableCell,
@@ -35,6 +38,20 @@ const ProtocolsPage = () => {
   const [keyword, setKeyword] = useState('');
   const [editing, setEditing] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [toggling, setToggling] = useState(null);
+  const [confirming, setConfirming] = useState(null);
+
+  // equipos que reportaron por cada protocolo (según su última posición)
+  const positions = useSelector((state) => state.session.positions);
+  const devicesByProtocol = useMemo(() => {
+    const result = {};
+    Object.values(positions).forEach((position) => {
+      if (position.protocol) {
+        result[position.protocol] = (result[position.protocol] || 0) + 1;
+      }
+    });
+    return result;
+  }, [positions]);
 
   const transports = {
     DISABLED: t('sharedDisabled'),
@@ -68,6 +85,31 @@ const ProtocolsPage = () => {
     }
   });
 
+  const saveTransport = useCatch(async (item, transport) => {
+    setToggling(item.id);
+    try {
+      const response = await fetchOrThrow(`api/protocols/${item.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...item, transport }),
+      });
+      const updated = await response.json();
+      setItems((previous) =>
+        previous.map((current) => (current.id === updated.id ? updated : current)),
+      );
+    } finally {
+      setToggling(null);
+    }
+  });
+
+  const handleToggle = (item) => {
+    if (item.transport === 'DISABLED') {
+      saveTransport(item, 'ALL');
+    } else {
+      setConfirming(item);
+    }
+  };
+
   return (
     <PageLayout menu={<SettingsMenu />} breadcrumbs={['settingsTitle', 'settingsProtocols']}>
       <SearchHeader keyword={keyword} setKeyword={setKeyword} />
@@ -77,6 +119,7 @@ const ProtocolsPage = () => {
             <TableCell>{t('positionProtocol')}</TableCell>
             <TableCell>{t('commandPort')}</TableCell>
             <TableCell>{t('settingsTransport')}</TableCell>
+            <TableCell>{t('protocolActive')}</TableCell>
             {admin && <TableCell className={classes.columnAction} />}
           </TableRow>
         </TableHead>
@@ -92,6 +135,17 @@ const ProtocolsPage = () => {
                 <TableCell>{item.protocol}</TableCell>
                 <TableCell>{item.port}</TableCell>
                 <TableCell>{transports[item.transport]}</TableCell>
+                <TableCell padding="none">
+                  <Switch
+                    size="small"
+                    checked={item.transport !== 'DISABLED'}
+                    disabled={!admin || toggling === item.id}
+                    onChange={() => handleToggle(item)}
+                    slotProps={{
+                      input: { 'aria-label': `${t('protocolActive')}: ${item.protocol}` },
+                    }}
+                  />
+                </TableCell>
                 {admin && (
                   <TableCell className={classes.columnAction} padding="none">
                     <Tooltip title={t('sharedEdit')}>
@@ -107,9 +161,34 @@ const ProtocolsPage = () => {
                 )}
               </TableRow>
             ))}
-          {loading && <TableShimmer columns={admin ? 4 : 3} endAction={admin} />}
+          {loading && <TableShimmer columns={admin ? 5 : 4} endAction={admin} />}
         </TableBody>
       </Table>
+      {admin && confirming && (
+        <Dialog open onClose={() => setConfirming(null)} fullWidth maxWidth="xs">
+          <DialogTitle>{confirming.protocol}</DialogTitle>
+          <DialogContent>
+            <DialogContentText>
+              {t('protocolDisableConfirm')}
+              {devicesByProtocol[confirming.protocol]
+                ? ` ${t('protocolDevicesUsing').replace('{0}', devicesByProtocol[confirming.protocol])}`
+                : ''}
+            </DialogContentText>
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={() => setConfirming(null)}>{t('sharedCancel')}</Button>
+            <Button
+              color="error"
+              onClick={() => {
+                saveTransport(confirming, 'DISABLED');
+                setConfirming(null);
+              }}
+            >
+              {t('protocolDisable')}
+            </Button>
+          </DialogActions>
+        </Dialog>
+      )}
       {admin && editing && (
         <Dialog open onClose={() => !saving && setEditing(null)} fullWidth maxWidth="xs">
           <DialogTitle>{editing.protocol}</DialogTitle>
