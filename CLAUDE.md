@@ -1,11 +1,11 @@
 # Traccar personalizado (Roadsafe) — contexto del proyecto
 
-Traccar 6.17 (servidor Java 21 + web React 19/MUI/Vite) con cambios propios.
+Traccar 6.18 (servidor Java 21 + web React 19/MUI/Vite) con cambios propios.
 Idioma de trabajo con el dueño: **español**. Producción: gps.roadsafe.cl (Contabo, nginx + SSL, MySQL).
 Pruebas: Raspberry Pi 4 con Ubuntu Server (web en :8082, GPS GT06 en :5023, DNS dinámico DuckDNS).
 
 ## Estructura
-- `server/`  código Java modificado (clon de Traccar base 102fa46). `server-patch.patch` es el mismo cambio como parche.
+- `server/`  código Java modificado (clon de Traccar v6.18.0, commit 9d36818). `server-patch.patch` es el mismo cambio como parche.
 - `web/`     web React (Vite). `web/src/resources/l10n/*.json` idiomas (es y en completos; el resto cae a inglés).
 - `instalar-traccar.sh` instalador desde cero (Ubuntu/Debian). `README.md` pasos.
 
@@ -17,7 +17,7 @@ Web:
 Servidor:
     cd ~/traccar-build/traccar && git checkout . && git clean -fd && git apply ~/trapupgrade/server-patch.patch && ./gradlew assemble
     sudo systemctl stop traccar && sudo cp -r target/tracker-server.jar target/lib /opt/traccar/ && sudo systemctl start traccar
-Si cambias `server/`, regenera `server-patch.patch` (diff contra 102fa46) y comprueba que aplica limpio.
+Si cambias `server/`, regenera `server-patch.patch` (diff contra v6.18.0 = 9d36818) y comprueba que aplica limpio.
 Checkstyle prohíbe imports sin usar. Instalación necesita `schema/` y `templates/` en /opt/traccar.
 
 ## Lo que ya se hizo (todo sin probar en hardware real)
@@ -31,6 +31,8 @@ Checkstyle prohíbe imports sin usar. Instalación necesita `schema/` y `templat
 - Tarjeta de vehículo: resumen (velocidad, última señal, dirección) vinculado a "Información emergente"; patente visible.
 - Auditoría de seguridad (nov 2026) corregida: prueba de notificación sin texto propio y con límite, el cliente cambia su teléfono con código (al correo de la cuenta, o WhatsApp al número nuevo si no hay correo; `/api/phone`), corte de motor rechazado en el servidor sobre `ui.lockMaxSpeed`, grabaciones con "limitar comandos", enlaces compartidos respetan `ui.disableCameras`, topes de disco/memoria en adjuntos de dashcam y en el 0x1205.
 - Revisión automática en GitHub Actions (`.github/workflows/revision.yml`): compila y prueba `server/` (checkstyle incluido), lint y build de `web/`, y comprueba que `server-patch.patch` coincide con `server/`.
+
+- Actualizado a Traccar 6.18.0 (dic 2026). El puerto por defecto de adjuntos de dashcam (`jt808attachment`) pasó de 5269 a 5270, porque 6.18 usa 5269 para el protocolo Accent.
 
 ## Pendiente / ideas
 - Probar todo con equipos reales (GPS GT06/VL110C, dashcam JT808/JT1078 de ULV: puertos 5058 JT808, 5059 video, 5060 adjuntos; `web.url` debe apuntar al dominio del servidor).

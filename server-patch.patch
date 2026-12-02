@@ -1,8 +1,8 @@
 diff --git a/src/main/java/org/traccar/BaseProtocolDecoder.java b/src/main/java/org/traccar/BaseProtocolDecoder.java
-index f666aff..c744c2c 100644
+index c27be6cef..3d3bad2ab 100644
 --- a/src/main/java/org/traccar/BaseProtocolDecoder.java
 +++ b/src/main/java/org/traccar/BaseProtocolDecoder.java
-@@ -80,6 +80,10 @@ public abstract class BaseProtocolDecoder extends ExtendedObjectDecoder {
+@@ -81,6 +81,10 @@ public abstract class BaseProtocolDecoder extends ExtendedObjectDecoder {
          this.statisticsManager = statisticsManager;
      }
  
@@ -14,7 +14,7 @@ index f666aff..c744c2c 100644
      public void setMediaManager(MediaManager mediaManager) {
          this.mediaManager = mediaManager;
 diff --git a/src/main/java/org/traccar/MainModule.java b/src/main/java/org/traccar/MainModule.java
-index 524430e..6eccebb 100644
+index afceb4670..e2644c5ad 100644
 --- a/src/main/java/org/traccar/MainModule.java
 +++ b/src/main/java/org/traccar/MainModule.java
 @@ -101,6 +101,7 @@ import org.traccar.session.cache.CacheManager;
@@ -25,7 +25,7 @@ index 524430e..6eccebb 100644
  import org.traccar.speedlimit.OverpassSpeedLimitProvider;
  import org.traccar.speedlimit.SpeedLimitProvider;
  import org.traccar.storage.DatabaseStorage;
-@@ -291,10 +292,12 @@ public class MainModule extends AbstractModule {
+@@ -292,10 +293,12 @@ public class MainModule extends AbstractModule {
          if (config.getBoolean(Keys.SPEED_LIMIT_ENABLE)) {
              String type = config.getString(Keys.SPEED_LIMIT_TYPE, "overpass");
              String url = config.getString(Keys.SPEED_LIMIT_URL);
@@ -39,7 +39,7 @@ index 524430e..6eccebb 100644
          }
          return null;
      }
-@@ -346,9 +349,10 @@ public class MainModule extends AbstractModule {
+@@ -347,9 +350,10 @@ public class MainModule extends AbstractModule {
  
      @Singleton
      @Provides
@@ -53,7 +53,7 @@ index 524430e..6eccebb 100644
          return null;
      }
 diff --git a/src/main/java/org/traccar/api/BaseResource.java b/src/main/java/org/traccar/api/BaseResource.java
-index 5026acf..0dadbf9 100644
+index 5026acf4f..0dadbf974 100644
 --- a/src/main/java/org/traccar/api/BaseResource.java
 +++ b/src/main/java/org/traccar/api/BaseResource.java
 @@ -17,7 +17,10 @@ package org.traccar.api;
@@ -89,7 +89,7 @@ index 5026acf..0dadbf9 100644
      }
 diff --git a/src/main/java/org/traccar/api/resource/AlarmFileResource.java b/src/main/java/org/traccar/api/resource/AlarmFileResource.java
 new file mode 100644
-index 0000000..3515e4f
+index 000000000..3515e4f5f
 --- /dev/null
 +++ b/src/main/java/org/traccar/api/resource/AlarmFileResource.java
 @@ -0,0 +1,197 @@
@@ -291,22 +291,24 @@ index 0000000..3515e4f
 +
 +}
 diff --git a/src/main/java/org/traccar/api/resource/DeviceResource.java b/src/main/java/org/traccar/api/resource/DeviceResource.java
-index 8aedc0b..8e62fdc 100644
+index e8e84c84b..58882e1f6 100644
 --- a/src/main/java/org/traccar/api/resource/DeviceResource.java
 +++ b/src/main/java/org/traccar/api/resource/DeviceResource.java
-@@ -16,8 +16,11 @@
+@@ -16,10 +16,13 @@
  package org.traccar.api.resource;
  
  import org.traccar.api.BaseObjectResource;
 +import org.traccar.config.Config;
 +import org.traccar.config.Keys;
+ import org.traccar.database.DeviceUpdateManager;
  import org.traccar.database.MediaManager;
  import org.traccar.helper.LogAction;
+ import org.traccar.helper.model.PositionUtil;
 +import org.traccar.model.AttributeMap;
  import org.traccar.model.Device;
  import org.traccar.model.DeviceAccumulators;
  import org.traccar.model.LinkedDevice;
-@@ -74,9 +77,63 @@ public class DeviceResource extends BaseObjectResource<Device> {
+@@ -80,9 +83,63 @@ public class DeviceResource extends BaseObjectResource<Device> {
      @Inject
      private LogAction actionLogger;
  
@@ -370,7 +372,7 @@ index 8aedc0b..8e62fdc 100644
      public DeviceResource() {
          super(Device.class);
      }
-@@ -151,6 +208,13 @@ public class DeviceResource extends BaseObjectResource<Device> {
+@@ -157,6 +214,13 @@ public class DeviceResource extends BaseObjectResource<Device> {
      public Response updateAccumulators(DeviceAccumulators entity) throws Exception {
          permissionsService.checkPermission(Device.class, getUserId(), entity.getDeviceId());
          permissionsService.checkEdit(getUserId(), Device.class, false, false);
@@ -382,10 +384,10 @@ index 8aedc0b..8e62fdc 100644
 +            }
 +        }
  
-         Position position = storage.getObject(Position.class, new Request(
-                 new Columns.All(), new Condition.LatestPositions(entity.getDeviceId())));
+         Position position = PositionUtil.getLatestPosition(storage, entity.getDeviceId());
+         if (position != null) {
 diff --git a/src/main/java/org/traccar/api/resource/NotificationResource.java b/src/main/java/org/traccar/api/resource/NotificationResource.java
-index 38e1a95..a24d596 100644
+index 38e1a951e..a24d59619 100644
 --- a/src/main/java/org/traccar/api/resource/NotificationResource.java
 +++ b/src/main/java/org/traccar/api/resource/NotificationResource.java
 @@ -46,7 +46,9 @@ import java.util.ArrayList;
@@ -449,7 +451,7 @@ index 38e1a95..a24d596 100644
      }
 diff --git a/src/main/java/org/traccar/api/resource/NotificationTemplateResource.java b/src/main/java/org/traccar/api/resource/NotificationTemplateResource.java
 new file mode 100644
-index 0000000..80def45
+index 000000000..80def45b2
 --- /dev/null
 +++ b/src/main/java/org/traccar/api/resource/NotificationTemplateResource.java
 @@ -0,0 +1,110 @@
@@ -565,7 +567,7 @@ index 0000000..80def45
 +}
 diff --git a/src/main/java/org/traccar/api/resource/PhoneResource.java b/src/main/java/org/traccar/api/resource/PhoneResource.java
 new file mode 100644
-index 0000000..160d44d
+index 000000000..160d44d05
 --- /dev/null
 +++ b/src/main/java/org/traccar/api/resource/PhoneResource.java
 @@ -0,0 +1,198 @@
@@ -769,7 +771,7 @@ index 0000000..160d44d
 +}
 diff --git a/src/main/java/org/traccar/api/resource/RecordingResource.java b/src/main/java/org/traccar/api/resource/RecordingResource.java
 new file mode 100644
-index 0000000..ebe7807
+index 000000000..ebe780727
 --- /dev/null
 +++ b/src/main/java/org/traccar/api/resource/RecordingResource.java
 @@ -0,0 +1,145 @@
@@ -919,10 +921,10 @@ index 0000000..ebe7807
 +
 +}
 diff --git a/src/main/java/org/traccar/api/resource/ServerResource.java b/src/main/java/org/traccar/api/resource/ServerResource.java
-index 85c1a68..969962e 100644
+index 533458963..80008bf93 100644
 --- a/src/main/java/org/traccar/api/resource/ServerResource.java
 +++ b/src/main/java/org/traccar/api/resource/ServerResource.java
-@@ -64,6 +64,13 @@ import java.util.TimeZone;
+@@ -66,6 +66,13 @@ import java.util.stream.Stream;
  @Consumes(MediaType.APPLICATION_JSON)
  public class ServerResource extends BaseResource {
  
@@ -936,7 +938,7 @@ index 85c1a68..969962e 100644
      @Inject
      private Config config;
  
-@@ -108,17 +115,44 @@ public class ServerResource extends BaseResource {
+@@ -110,17 +117,44 @@ public class ServerResource extends BaseResource {
          } else {
              server.setNewServer(UserUtil.isEmpty(storage));
          }
@@ -982,20 +984,10 @@ index 85c1a68..969962e 100644
      }
  
 diff --git a/src/main/java/org/traccar/api/resource/ShareResource.java b/src/main/java/org/traccar/api/resource/ShareResource.java
-index 818ecd8..e7ba9d6 100644
+index 5e74f9410..587e38bef 100644
 --- a/src/main/java/org/traccar/api/resource/ShareResource.java
 +++ b/src/main/java/org/traccar/api/resource/ShareResource.java
-@@ -35,9 +35,7 @@ import jakarta.ws.rs.FormParam;
- import jakarta.ws.rs.POST;
- import jakarta.ws.rs.Path;
- import jakarta.ws.rs.Produces;
--import jakarta.ws.rs.WebApplicationException;
- import jakarta.ws.rs.core.MediaType;
--import jakarta.ws.rs.core.Response;
- import java.io.IOException;
- import java.security.GeneralSecurityException;
- import java.util.Date;
-@@ -48,6 +46,8 @@ import java.util.Locale;
+@@ -56,6 +56,8 @@ import java.util.Locale;
  @Consumes(MediaType.APPLICATION_JSON)
  public class ShareResource extends BaseResource {
  
@@ -1004,7 +996,7 @@ index 818ecd8..e7ba9d6 100644
      @Inject
      private Config config;
  
-@@ -92,17 +92,33 @@ public class ShareResource extends BaseResource {
+@@ -107,12 +109,21 @@ public class ShareResource extends BaseResource {
              share.setReadonly(true);
              share.setLimitCommands(user.getLimitCommands() || !config.getBoolean(Keys.WEB_SHARE_DEVICE_COMMANDS));
              share.setDisableReports(user.getDisableReports() || !config.getBoolean(Keys.WEB_SHARE_DEVICE_REPORTS));
@@ -1013,16 +1005,22 @@ index 818ecd8..e7ba9d6 100644
              share.setId(storage.addObject(share, new Request(new Columns.Exclude("id"))));
  
              storage.addPermission(new Permission(User.class, share.getId(), clazz, id));
-         } else {
+         } else if (create) {
 -            throw new WebApplicationException(Response.Status.CONFLICT);
-+            // ya existe un enlace de este equipo: se renueva su vencimiento y se entrega un token nuevo
-+            share.setExpirationTime(expiration);
++            // ya existe un enlace de este equipo: se renueva su vencimiento en vez de responder 409
++            share.setExpirationTime(DateUtil.min(expiration, user.getExpirationTime()));
 +            copyCameraRestriction(user, share);
 +            storage.updateObject(share, new Request(
 +                    new Columns.Include("expirationTime", "attributes"), new Condition.Equals("id", share.getId())));
++        } else if (user.getBoolean(CAMERAS_DISABLED) != share.getBoolean(CAMERAS_DISABLED)) {
++            copyCameraRestriction(user, share);
++            storage.updateObject(share, new Request(
++                    new Columns.Include("attributes"), new Condition.Equals("id", share.getId())));
          }
  
-         return tokenManager.generateToken(share.getId(), expiration);
+         return share;
+@@ -138,6 +149,17 @@ public class ShareResource extends BaseResource {
+         return createLink(share(permissionsService.getUser(getUserId()), Group.class, groupId, null, false));
      }
  
 +    /**
@@ -1040,7 +1038,7 @@ index 818ecd8..e7ba9d6 100644
      @Consumes(MediaType.APPLICATION_FORM_URLENCODED)
      @POST
 diff --git a/src/main/java/org/traccar/api/resource/UserResource.java b/src/main/java/org/traccar/api/resource/UserResource.java
-index eabd65d..d088670 100644
+index eabd65db3..d08867092 100644
 --- a/src/main/java/org/traccar/api/resource/UserResource.java
 +++ b/src/main/java/org/traccar/api/resource/UserResource.java
 @@ -126,6 +126,11 @@ public class UserResource extends BaseObjectResource<User> {
@@ -1056,7 +1054,7 @@ index eabd65d..d088670 100644
          storage.updateObject(entity, new Request(
                  new Columns.Include("hashedPassword", "salt"),
 diff --git a/src/main/java/org/traccar/api/resource/VideoStreamResource.java b/src/main/java/org/traccar/api/resource/VideoStreamResource.java
-index 315205f..1cb037c 100644
+index 315205fa1..1cb037ca7 100644
 --- a/src/main/java/org/traccar/api/resource/VideoStreamResource.java
 +++ b/src/main/java/org/traccar/api/resource/VideoStreamResource.java
 @@ -45,6 +45,7 @@ public class VideoStreamResource extends BaseResource {
@@ -1076,10 +1074,10 @@ index 315205f..1cb037c 100644
          ByteBuf data = streamManager.getSegment(deviceId, channel, index);
          if (data == null) {
 diff --git a/src/main/java/org/traccar/api/security/PermissionsService.java b/src/main/java/org/traccar/api/security/PermissionsService.java
-index 17223ac..c4dc148 100644
+index 9e2c672d7..8b43cd937 100644
 --- a/src/main/java/org/traccar/api/security/PermissionsService.java
 +++ b/src/main/java/org/traccar/api/security/PermissionsService.java
-@@ -177,6 +177,11 @@ public class PermissionsService {
+@@ -180,6 +180,11 @@ public class PermissionsService {
          }
      }
  
@@ -1091,7 +1089,7 @@ index 17223ac..c4dc148 100644
      public void checkUserUpdate(long userId, User before, User after) throws StorageException, SecurityException {
          if (before.getAdministrator() != after.getAdministrator()
                  || before.getDeviceLimit() != after.getDeviceLimit()
-@@ -207,6 +212,24 @@ public class PermissionsService {
+@@ -211,6 +216,24 @@ public class PermissionsService {
          if (before.getFixedEmail() && !before.getEmail().equals(after.getEmail())) {
              checkAdmin(userId);
          }
@@ -1117,7 +1115,7 @@ index 17223ac..c4dc148 100644
  
      public <T extends BaseModel> void checkPermission(
 diff --git a/src/main/java/org/traccar/command/CommandSenderManager.java b/src/main/java/org/traccar/command/CommandSenderManager.java
-index d1f910f..08b5128 100644
+index d1f910fd1..08b51286d 100644
 --- a/src/main/java/org/traccar/command/CommandSenderManager.java
 +++ b/src/main/java/org/traccar/command/CommandSenderManager.java
 @@ -44,8 +44,11 @@ public class CommandSenderManager {
@@ -1135,7 +1133,7 @@ index d1f910f..08b5128 100644
          } else if (device.hasAttribute("notificationTokens")) {
              if (config.hasKey(Keys.COMMAND_CLIENT_SERVICE_ACCOUNT)) {
 diff --git a/src/main/java/org/traccar/config/Keys.java b/src/main/java/org/traccar/config/Keys.java
-index 6aaa944..3818e8f 100644
+index 027cab3e6..0d1961fe0 100644
 --- a/src/main/java/org/traccar/config/Keys.java
 +++ b/src/main/java/org/traccar/config/Keys.java
 @@ -427,6 +427,23 @@ public final class Keys {
@@ -1162,7 +1160,7 @@ index 6aaa944..3818e8f 100644
      /**
       * Distance in meters at which a linked device entering this range triggers a proximity enter event. 0 to disable.
       */
-@@ -1543,6 +1560,36 @@ public final class Keys {
+@@ -1561,6 +1578,36 @@ public final class Keys {
              List.of(KeyType.CONFIG),
              "en_US");
  
@@ -1199,7 +1197,7 @@ index 6aaa944..3818e8f 100644
      /**
       * Enable user expiration email notification.
       */
-@@ -2157,6 +2204,23 @@ public final class Keys {
+@@ -2216,6 +2263,23 @@ public final class Keys {
              List.of(KeyType.CONFIG),
              100);
  
@@ -1223,7 +1221,7 @@ index 6aaa944..3818e8f 100644
      /**
       * Override latitude sign / hemisphere. Useful in cases where value is incorrect because of device bug. Value can be
       * N for North or S for South.
-@@ -2222,6 +2286,15 @@ public final class Keys {
+@@ -2281,6 +2345,15 @@ public final class Keys {
              "web.persistSession",
              List.of(KeyType.CONFIG));
  
@@ -1240,10 +1238,10 @@ index 6aaa944..3818e8f 100644
       * Public URL for the web app. Used for notifications, report links, and OpenID Connect.
       * Its path also sets the HTML base path when hosted behind a reverse proxy.
 diff --git a/src/main/java/org/traccar/config/ProtocolConfig.java b/src/main/java/org/traccar/config/ProtocolConfig.java
-index c4b8e7a..c9781e0 100644
+index 39dec797a..a9fb5dc01 100644
 --- a/src/main/java/org/traccar/config/ProtocolConfig.java
 +++ b/src/main/java/org/traccar/config/ProtocolConfig.java
-@@ -127,6 +127,7 @@ import org.traccar.protocol.JmakProtocol;
+@@ -128,6 +128,7 @@ import org.traccar.protocol.JmakProtocol;
  import org.traccar.protocol.JpKorjarProtocol;
  import org.traccar.protocol.Jt1078Protocol;
  import org.traccar.protocol.Jt600Protocol;
@@ -1251,16 +1249,16 @@ index c4b8e7a..c9781e0 100644
  import org.traccar.protocol.Jt808Protocol;
  import org.traccar.protocol.KenjiProtocol;
  import org.traccar.protocol.KhdProtocol;
-@@ -571,6 +572,7 @@ public final class ProtocolConfig {
-         put(R16hProtocol.class, 5266);
+@@ -573,6 +574,7 @@ public final class ProtocolConfig {
          put(JimiPhotoProtocol.class, 5267);
          put(TeltonikaIridiumProtocol.class, 5268);
-+        put(Jt808AttachmentProtocol.class, 5269);
+         put(AccentProtocol.class, 5269);
++        put(Jt808AttachmentProtocol.class, 5270);
      }
  
      public static Map<String, Class<? extends BaseProtocol>> getProtocolClasses() {
 diff --git a/src/main/java/org/traccar/database/CommandsManager.java b/src/main/java/org/traccar/database/CommandsManager.java
-index c3089c5..8373d52 100644
+index 18b1d4c0f..fc75794c5 100644
 --- a/src/main/java/org/traccar/database/CommandsManager.java
 +++ b/src/main/java/org/traccar/database/CommandsManager.java
 @@ -22,12 +22,14 @@ import org.traccar.broadcast.BroadcastInterface;
@@ -1307,8 +1305,8 @@ index c3089c5..8373d52 100644
      public QueuedCommand sendCommand(Command command) throws Exception {
          long deviceId = command.getDeviceId();
          Device device = storage.getObject(Device.class, new Request(
-@@ -88,6 +112,7 @@ public class CommandsManager implements BroadcastInterface {
-                 new Condition.And(
+@@ -87,6 +111,7 @@ public class CommandsManager implements BroadcastInterface {
+                 new Columns.All(), new Condition.And(
                          new Condition.Equals("deviceId", deviceId),
                          new Condition.Equals("id", device.getPositionId()))));
 +        checkEngineStopSpeed(command, position);
@@ -1316,7 +1314,7 @@ index c3089c5..8373d52 100644
  
          if (command.getTextChannel()) {
 diff --git a/src/main/java/org/traccar/database/MediaManager.java b/src/main/java/org/traccar/database/MediaManager.java
-index 9c84bf4..8dce0bc 100644
+index 9c84bf4ef..8dce0bcb7 100644
 --- a/src/main/java/org/traccar/database/MediaManager.java
 +++ b/src/main/java/org/traccar/database/MediaManager.java
 @@ -88,4 +88,31 @@ public class MediaManager {
@@ -1352,7 +1350,7 @@ index 9c84bf4..8dce0bc 100644
 +
  }
 diff --git a/src/main/java/org/traccar/handler/SpeedLimitHandler.java b/src/main/java/org/traccar/handler/SpeedLimitHandler.java
-index adda6ac..2f4f7b8 100644
+index adda6acb5..2f4f7b80c 100644
 --- a/src/main/java/org/traccar/handler/SpeedLimitHandler.java
 +++ b/src/main/java/org/traccar/handler/SpeedLimitHandler.java
 @@ -17,7 +17,11 @@ package org.traccar.handler;
@@ -1393,7 +1391,7 @@ index adda6ac..2f4f7b8 100644
                  new SpeedLimitProvider.SpeedLimitProviderCallback() {
                      @Override
 diff --git a/src/main/java/org/traccar/handler/events/OverspeedEventHandler.java b/src/main/java/org/traccar/handler/events/OverspeedEventHandler.java
-index 48c413b..4f4fb24 100644
+index 48c413bc6..4f4fb2437 100644
 --- a/src/main/java/org/traccar/handler/events/OverspeedEventHandler.java
 +++ b/src/main/java/org/traccar/handler/events/OverspeedEventHandler.java
 @@ -65,10 +65,12 @@ public class OverspeedEventHandler extends BasePositionEventHandler {
@@ -1425,7 +1423,7 @@ index 48c413b..4f4fb24 100644
              try {
 diff --git a/src/main/java/org/traccar/media/AlarmClipConverter.java b/src/main/java/org/traccar/media/AlarmClipConverter.java
 new file mode 100644
-index 0000000..5ab9857
+index 000000000..5ab98578a
 --- /dev/null
 +++ b/src/main/java/org/traccar/media/AlarmClipConverter.java
 @@ -0,0 +1,129 @@
@@ -1560,7 +1558,7 @@ index 0000000..5ab9857
 +}
 diff --git a/src/main/java/org/traccar/media/Recording.java b/src/main/java/org/traccar/media/Recording.java
 new file mode 100644
-index 0000000..decdc82
+index 000000000..decdc8242
 --- /dev/null
 +++ b/src/main/java/org/traccar/media/Recording.java
 @@ -0,0 +1,24 @@
@@ -1590,7 +1588,7 @@ index 0000000..decdc82
 +}
 diff --git a/src/main/java/org/traccar/media/RecordingManager.java b/src/main/java/org/traccar/media/RecordingManager.java
 new file mode 100644
-index 0000000..b68a467
+index 000000000..b68a467dd
 --- /dev/null
 +++ b/src/main/java/org/traccar/media/RecordingManager.java
 @@ -0,0 +1,57 @@
@@ -1653,7 +1651,7 @@ index 0000000..b68a467
 +}
 diff --git a/src/main/java/org/traccar/media/RecordingParser.java b/src/main/java/org/traccar/media/RecordingParser.java
 new file mode 100644
-index 0000000..db4833d
+index 000000000..db4833d09
 --- /dev/null
 +++ b/src/main/java/org/traccar/media/RecordingParser.java
 @@ -0,0 +1,74 @@
@@ -1732,13 +1730,13 @@ index 0000000..db4833d
 +
 +}
 diff --git a/src/main/java/org/traccar/media/VideoStreamManager.java b/src/main/java/org/traccar/media/VideoStreamManager.java
-index efa9f5a..ef5b9ef 100644
+index 0f978da8c..6a3c40d0d 100644
 --- a/src/main/java/org/traccar/media/VideoStreamManager.java
 +++ b/src/main/java/org/traccar/media/VideoStreamManager.java
-@@ -17,22 +17,74 @@ package org.traccar.media;
- 
+@@ -18,23 +18,75 @@ package org.traccar.media;
  import io.netty.buffer.ByteBuf;
  import io.netty.buffer.Unpooled;
+ import io.netty.handler.codec.TooLongFrameException;
 +import org.slf4j.Logger;
 +import org.slf4j.LoggerFactory;
 +import org.traccar.database.CommandsManager;
@@ -1760,6 +1758,7 @@ index efa9f5a..ef5b9ef 100644
 +    private static final Logger LOGGER = LoggerFactory.getLogger(VideoStreamManager.class);
 +
      private static final int MAX_SEGMENTS = 5;
+     private static final int MAX_SEGMENT_SIZE = 5 * 1024 * 1024;
 +    private static final long IDLE_TIMEOUT_MS = 30_000;
 +    private static final long SWEEP_INTERVAL_SECONDS = 10;
  
@@ -1811,7 +1810,7 @@ index efa9f5a..ef5b9ef 100644
  
      public void handleFrame(
              long deviceId, int channel, ByteBuf nalData, long timestamp, boolean isKeyFrame, int payloadType) {
-@@ -41,6 +93,7 @@ public class VideoStreamManager {
+@@ -43,6 +95,7 @@ public class VideoStreamManager {
      }
  
      public String getPlaylist(long deviceId, int channel) {
@@ -1819,7 +1818,7 @@ index efa9f5a..ef5b9ef 100644
          DeviceStream stream = streams.get(deviceId + "_" + channel);
          return stream != null ? stream.getPlaylist() : DeviceStream.EMPTY_PLAYLIST;
      }
-@@ -53,6 +106,7 @@ public class VideoStreamManager {
+@@ -55,6 +108,7 @@ public class VideoStreamManager {
      }
  
      public ByteBuf getSegment(long deviceId, int channel, int index) {
@@ -1828,7 +1827,7 @@ index efa9f5a..ef5b9ef 100644
          return stream != null ? stream.getSegment(index) : null;
      }
 diff --git a/src/main/java/org/traccar/model/Command.java b/src/main/java/org/traccar/model/Command.java
-index 7b57888..c034db2 100644
+index 7b5788852..c034db283 100644
 --- a/src/main/java/org/traccar/model/Command.java
 +++ b/src/main/java/org/traccar/model/Command.java
 @@ -61,6 +61,9 @@ public class Command extends BaseCommand {
@@ -1851,7 +1850,7 @@ index 7b57888..c034db2 100644
      @QueryIgnore
      @Override
 diff --git a/src/main/java/org/traccar/model/Position.java b/src/main/java/org/traccar/model/Position.java
-index 738802a..19f32f6 100644
+index 738802a69..19f32f6c3 100644
 --- a/src/main/java/org/traccar/model/Position.java
 +++ b/src/main/java/org/traccar/model/Position.java
 @@ -154,6 +154,21 @@ public class Position extends Message {
@@ -1878,7 +1877,7 @@ index 738802a..19f32f6 100644
  
 diff --git a/src/main/java/org/traccar/notification/CustomTemplateStore.java b/src/main/java/org/traccar/notification/CustomTemplateStore.java
 new file mode 100644
-index 0000000..7a45aa3
+index 000000000..7a45aa3b9
 --- /dev/null
 +++ b/src/main/java/org/traccar/notification/CustomTemplateStore.java
 @@ -0,0 +1,111 @@
@@ -1994,10 +1993,10 @@ index 0000000..7a45aa3
 +
 +}
 diff --git a/src/main/java/org/traccar/notification/NotificationFormatter.java b/src/main/java/org/traccar/notification/NotificationFormatter.java
-index 71ae26d..75fa4ec 100644
+index 4ea724963..60e91bbb1 100644
 --- a/src/main/java/org/traccar/notification/NotificationFormatter.java
 +++ b/src/main/java/org/traccar/notification/NotificationFormatter.java
-@@ -32,6 +32,10 @@ import org.traccar.session.cache.CacheManager;
+@@ -33,6 +33,10 @@ import org.traccar.session.cache.CacheManager;
  
  import jakarta.inject.Inject;
  import jakarta.inject.Singleton;
@@ -2008,7 +2007,7 @@ index 71ae26d..75fa4ec 100644
  
  @Singleton
  public class NotificationFormatter {
-@@ -39,13 +43,97 @@ public class NotificationFormatter {
+@@ -40,13 +44,97 @@ public class NotificationFormatter {
      private final LocaleManager localeManager;
      private final CacheManager cacheManager;
      private final TextTemplateFormatter textTemplateFormatter;
@@ -2107,7 +2106,7 @@ index 71ae26d..75fa4ec 100644
      }
  
      public NotificationMessage formatMessage(
-@@ -81,6 +169,13 @@ public class NotificationFormatter {
+@@ -83,6 +171,13 @@ public class NotificationFormatter {
          }
  
          boolean priority = notification != null && notification.getBoolean("priority");
@@ -2122,7 +2121,7 @@ index 71ae26d..75fa4ec 100644
      }
  
 diff --git a/src/main/java/org/traccar/notification/NotificatorManager.java b/src/main/java/org/traccar/notification/NotificatorManager.java
-index 5072834..1a9e082 100644
+index 5072834e8..1a9e082ef 100644
 --- a/src/main/java/org/traccar/notification/NotificatorManager.java
 +++ b/src/main/java/org/traccar/notification/NotificatorManager.java
 @@ -22,6 +22,7 @@ import org.traccar.config.Keys;
@@ -2205,7 +2204,7 @@ index 5072834..1a9e082 100644
  }
 diff --git a/src/main/java/org/traccar/notificators/NotificatorEvolution.java b/src/main/java/org/traccar/notificators/NotificatorEvolution.java
 new file mode 100644
-index 0000000..166b42a
+index 000000000..166b42a44
 --- /dev/null
 +++ b/src/main/java/org/traccar/notificators/NotificatorEvolution.java
 @@ -0,0 +1,140 @@
@@ -2351,7 +2350,7 @@ index 0000000..166b42a
 +}
 diff --git a/src/main/java/org/traccar/protocol/Jt808AttachmentFrameDecoder.java b/src/main/java/org/traccar/protocol/Jt808AttachmentFrameDecoder.java
 new file mode 100644
-index 0000000..0b57f5d
+index 000000000..0b57f5de3
 --- /dev/null
 +++ b/src/main/java/org/traccar/protocol/Jt808AttachmentFrameDecoder.java
 @@ -0,0 +1,97 @@
@@ -2454,7 +2453,7 @@ index 0000000..0b57f5d
 +}
 diff --git a/src/main/java/org/traccar/protocol/Jt808AttachmentProtocol.java b/src/main/java/org/traccar/protocol/Jt808AttachmentProtocol.java
 new file mode 100644
-index 0000000..ddfa2a2
+index 000000000..ddfa2a2c6
 --- /dev/null
 +++ b/src/main/java/org/traccar/protocol/Jt808AttachmentProtocol.java
 @@ -0,0 +1,43 @@
@@ -2503,7 +2502,7 @@ index 0000000..ddfa2a2
 +}
 diff --git a/src/main/java/org/traccar/protocol/Jt808AttachmentProtocolDecoder.java b/src/main/java/org/traccar/protocol/Jt808AttachmentProtocolDecoder.java
 new file mode 100644
-index 0000000..5a2db36
+index 000000000..5a2db36fd
 --- /dev/null
 +++ b/src/main/java/org/traccar/protocol/Jt808AttachmentProtocolDecoder.java
 @@ -0,0 +1,268 @@
@@ -2776,7 +2775,7 @@ index 0000000..5a2db36
 +
 +}
 diff --git a/src/main/java/org/traccar/protocol/Jt808Protocol.java b/src/main/java/org/traccar/protocol/Jt808Protocol.java
-index 4f375d9..a400d12 100644
+index 4f375d949..a400d126e 100644
 --- a/src/main/java/org/traccar/protocol/Jt808Protocol.java
 +++ b/src/main/java/org/traccar/protocol/Jt808Protocol.java
 @@ -48,7 +48,10 @@ public class Jt808Protocol extends BaseProtocol {
@@ -2792,7 +2791,7 @@ index 4f375d9..a400d12 100644
              @Override
              protected void addProtocolHandlers(PipelineBuilder pipeline, Config config) {
 diff --git a/src/main/java/org/traccar/protocol/Jt808ProtocolDecoder.java b/src/main/java/org/traccar/protocol/Jt808ProtocolDecoder.java
-index d739c04..1ddf241 100644
+index d87ede19a..670bd7e41 100644
 --- a/src/main/java/org/traccar/protocol/Jt808ProtocolDecoder.java
 +++ b/src/main/java/org/traccar/protocol/Jt808ProtocolDecoder.java
 @@ -17,8 +17,10 @@ package org.traccar.protocol;
@@ -3016,7 +3015,7 @@ index d739c04..1ddf241 100644
                      break;
                  case 0x70:
                      buf.readUnsignedInt(); // alarm serial number
-@@ -1961,4 +2102,13 @@ public class Jt808ProtocolDecoder extends BaseProtocolDecoder {
+@@ -1980,4 +2121,13 @@ public class Jt808ProtocolDecoder extends BaseProtocolDecoder {
          return null;
      }
  
@@ -3031,7 +3030,7 @@ index d739c04..1ddf241 100644
 +
  }
 diff --git a/src/main/java/org/traccar/protocol/Jt808ProtocolEncoder.java b/src/main/java/org/traccar/protocol/Jt808ProtocolEncoder.java
-index ea248e9..b2464d8 100644
+index ea248e93b..b2464d8b2 100644
 --- a/src/main/java/org/traccar/protocol/Jt808ProtocolEncoder.java
 +++ b/src/main/java/org/traccar/protocol/Jt808ProtocolEncoder.java
 @@ -16,6 +16,7 @@
@@ -3119,7 +3118,7 @@ index ea248e9..b2464d8 100644
                      data.writeByte(command.getInteger(Command.KEY_INDEX, 1));
                      data.writeByte(0); // close audio/video transmission
 diff --git a/src/main/java/org/traccar/reports/SummaryReportProvider.java b/src/main/java/org/traccar/reports/SummaryReportProvider.java
-index ae0de10..3565b9e 100644
+index 1dbbd2a7b..aa6f2d4c8 100644
 --- a/src/main/java/org/traccar/reports/SummaryReportProvider.java
 +++ b/src/main/java/org/traccar/reports/SummaryReportProvider.java
 @@ -74,6 +74,8 @@ public class SummaryReportProvider {
@@ -3184,7 +3183,7 @@ index ae0de10..3565b9e 100644
      }
  
 diff --git a/src/main/java/org/traccar/session/state/OverspeedProcessor.java b/src/main/java/org/traccar/session/state/OverspeedProcessor.java
-index 15be9c3..d2443d0 100644
+index 15be9c369..d2443d003 100644
 --- a/src/main/java/org/traccar/session/state/OverspeedProcessor.java
 +++ b/src/main/java/org/traccar/session/state/OverspeedProcessor.java
 @@ -24,6 +24,22 @@ public final class OverspeedProcessor {
@@ -3212,7 +3211,7 @@ index 15be9c3..d2443d0 100644
              double speedLimit, double multiplier, long minimalDuration, long geofenceId) {
 diff --git a/src/main/java/org/traccar/speedlimit/CachingSpeedLimitProvider.java b/src/main/java/org/traccar/speedlimit/CachingSpeedLimitProvider.java
 new file mode 100644
-index 0000000..a47f638
+index 000000000..a47f638b8
 --- /dev/null
 +++ b/src/main/java/org/traccar/speedlimit/CachingSpeedLimitProvider.java
 @@ -0,0 +1,92 @@
@@ -3310,7 +3309,7 @@ index 0000000..a47f638
 +}
 diff --git a/src/test/java/org/traccar/api/resource/PhoneResourceTest.java b/src/test/java/org/traccar/api/resource/PhoneResourceTest.java
 new file mode 100644
-index 0000000..4c58b6d
+index 000000000..4c58b6d54
 --- /dev/null
 +++ b/src/test/java/org/traccar/api/resource/PhoneResourceTest.java
 @@ -0,0 +1,19 @@
@@ -3334,7 +3333,7 @@ index 0000000..4c58b6d
 +
 +}
 diff --git a/src/test/java/org/traccar/handler/events/OverspeedEventHandlerTest.java b/src/test/java/org/traccar/handler/events/OverspeedEventHandlerTest.java
-index 94f038d..39c6474 100644
+index 94f038dd1..39c6474fa 100644
 --- a/src/test/java/org/traccar/handler/events/OverspeedEventHandlerTest.java
 +++ b/src/test/java/org/traccar/handler/events/OverspeedEventHandlerTest.java
 @@ -59,6 +59,17 @@ public class OverspeedEventHandlerTest extends BaseTest {
@@ -3357,7 +3356,7 @@ index 94f038d..39c6474 100644
          testOverspeedWithPosition(0);
 diff --git a/src/test/java/org/traccar/media/RecordingParserTest.java b/src/test/java/org/traccar/media/RecordingParserTest.java
 new file mode 100644
-index 0000000..b7e0518
+index 000000000..b7e0518ce
 --- /dev/null
 +++ b/src/test/java/org/traccar/media/RecordingParserTest.java
 @@ -0,0 +1,75 @@
@@ -3438,7 +3437,7 @@ index 0000000..b7e0518
 +}
 diff --git a/src/test/java/org/traccar/notificators/NotificatorEvolutionTest.java b/src/test/java/org/traccar/notificators/NotificatorEvolutionTest.java
 new file mode 100644
-index 0000000..24317e0
+index 000000000..24317e0ad
 --- /dev/null
 +++ b/src/test/java/org/traccar/notificators/NotificatorEvolutionTest.java
 @@ -0,0 +1,33 @@
@@ -3477,7 +3476,7 @@ index 0000000..24317e0
 +}
 diff --git a/src/test/java/org/traccar/protocol/Jt808AttachmentLimitsTest.java b/src/test/java/org/traccar/protocol/Jt808AttachmentLimitsTest.java
 new file mode 100644
-index 0000000..79cf9e9
+index 000000000..79cf9e937
 --- /dev/null
 +++ b/src/test/java/org/traccar/protocol/Jt808AttachmentLimitsTest.java
 @@ -0,0 +1,30 @@
@@ -3513,7 +3512,7 @@ index 0000000..79cf9e9
 +}
 diff --git a/src/test/java/org/traccar/speedlimit/CachingSpeedLimitProviderTest.java b/src/test/java/org/traccar/speedlimit/CachingSpeedLimitProviderTest.java
 new file mode 100644
-index 0000000..542955c
+index 000000000..542955cf7
 --- /dev/null
 +++ b/src/test/java/org/traccar/speedlimit/CachingSpeedLimitProviderTest.java
 @@ -0,0 +1,81 @@

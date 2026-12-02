@@ -18,8 +18,10 @@ package org.traccar.api.resource;
 import org.traccar.api.BaseObjectResource;
 import org.traccar.config.Config;
 import org.traccar.config.Keys;
+import org.traccar.database.DeviceUpdateManager;
 import org.traccar.database.MediaManager;
 import org.traccar.helper.LogAction;
+import org.traccar.helper.model.PositionUtil;
 import org.traccar.model.AttributeMap;
 import org.traccar.model.Device;
 import org.traccar.model.DeviceAccumulators;
@@ -55,6 +57,7 @@ import java.io.IOException;
 import java.util.Date;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 
 @Path("devices")
@@ -70,6 +73,9 @@ public class DeviceResource extends BaseObjectResource<Device> {
 
     @Inject
     private ConnectionManager connectionManager;
+
+    @Inject
+    private DeviceUpdateManager deviceUpdateManager;
 
     @Inject
     private MediaManager mediaManager;
@@ -216,8 +222,7 @@ public class DeviceResource extends BaseObjectResource<Device> {
             }
         }
 
-        Position position = storage.getObject(Position.class, new Request(
-                new Columns.All(), new Condition.LatestPositions(entity.getDeviceId())));
+        Position position = PositionUtil.getLatestPosition(storage, entity.getDeviceId());
         if (position != null) {
             if (entity.getTotalDistance() != null) {
                 position.getAttributes().put(Position.KEY_TOTAL_DISTANCE, entity.getTotalDistance());
@@ -228,21 +233,13 @@ public class DeviceResource extends BaseObjectResource<Device> {
             position.setServerTime(new Date());
             position.setId(storage.addObject(position, new Request(new Columns.Exclude("id"))));
 
-            Device device = new Device();
-            device.setId(position.getDeviceId());
-            device.setPositionId(position.getId());
-            storage.updateObject(device, new Request(
-                    new Columns.Include("positionId"),
-                    new Condition.Equals("id", device.getId())));
+            deviceUpdateManager.update(position.getDeviceId(), Map.of("positionId", position.getId()));
 
-            var key = new Object();
-            try {
-                cacheManager.addDevice(position.getDeviceId(), key);
+            cacheManager.withDevice(position.getDeviceId(), () -> {
                 cacheManager.updatePosition(position);
                 connectionManager.updatePosition(true, position);
-            } finally {
-                cacheManager.removeDevice(position.getDeviceId(), key);
-            }
+                return null;
+            });
         } else {
             throw new IllegalArgumentException();
         }
@@ -261,11 +258,11 @@ public class DeviceResource extends BaseObjectResource<Device> {
         };
     }
 
-    @Path("{id}/image")
+    @Path("{id}/{type:image|icon}")
     @POST
     @Consumes("image/*")
     public Response uploadImage(
-            @PathParam("id") long deviceId, File file,
+            @PathParam("id") long deviceId, @PathParam("type") String imageType, File file,
             @HeaderParam(HttpHeaders.CONTENT_TYPE) String type) throws StorageException, IOException {
 
         permissionsService.checkEdit(getUserId(), Device.class, false, false);
@@ -276,7 +273,7 @@ public class DeviceResource extends BaseObjectResource<Device> {
                         new Condition.Equals("id", deviceId),
                         new Condition.Permission(User.class, getUserId(), Device.class))));
         if (device != null) {
-            String name = "device";
+            String name = imageType.equals("image") ? "device" : imageType;
             String extension = imageExtension(type);
             try (var input = new FileInputStream(file);
                     var output = mediaManager.createFileStream(device.getUniqueId(), name, extension)) {

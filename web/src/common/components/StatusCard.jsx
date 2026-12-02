@@ -30,6 +30,7 @@ import {
   DialogActions,
   Button,
 } from '@mui/material';
+import { emphasize } from '@mui/material/styles';
 import { makeStyles } from 'tss-react/mui';
 import CloseIcon from '@mui/icons-material/Close';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
@@ -56,6 +57,7 @@ import { devicesActions, messagesActions } from '../../store';
 import { useCatch, useCatchCallback } from '../../reactHelper';
 import { useAttributePreference } from '../util/preferences';
 import fetchOrThrow from '../util/fetchOrThrow';
+import mediaUrl from '../util/mediaUrl';
 import { formatTime } from '../util/formatter';
 import { speedFromKnots, speedUnitString } from '../util/converter';
 import { mapIconKey, mapIcons } from '../../map/core/preloadImages';
@@ -100,9 +102,19 @@ const useStyles = makeStyles()((theme, { desktopPadding }) => ({
   },
   media: {
     height: theme.dimensions.popupImageHeight,
-    '& > div': {
-      color: theme.palette.common.white,
-      mixBlendMode: 'difference',
+    '& p': {
+      color: theme.palette.text.primary,
+      WebkitTextStroke: `2px ${theme.palette.background.paper}`,
+      paintOrder: 'stroke fill',
+    },
+    '& button': {
+      backgroundColor: theme.palette.background.paper,
+      '&:hover': {
+        backgroundColor: emphasize(
+          theme.palette.background.paper,
+          theme.palette.action.hoverOpacity,
+        ),
+      },
     },
   },
   content: {
@@ -500,7 +512,7 @@ const StatusCard = ({ deviceId, position, onClose, disableActions, desktopPaddin
                 <CardMedia
                   component="img"
                   sx={{ height: 120, mt: 1.5 }}
-                  image={`api/media/${device.uniqueId}/${deviceImage}`}
+                  image={mediaUrl(device.uniqueId, deviceImage)}
                 />
               )}
               {position && (

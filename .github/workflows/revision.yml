@@ -16,8 +16,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # Commit de Traccar sobre el que se generó server-patch.patch (102fa46).
-  TRACCAR_BASE: 102fa46c8e93f75db7c52e6e85b6e0592240d04c
+  # Commit de Traccar sobre el que se generó server-patch.patch (v6.18.0, 9d36818).
+  TRACCAR_BASE: 9d36818b19855c59be21672eb55914413309e41b
 
 jobs:
   servidor:
@@ -85,7 +85,7 @@ jobs:
       - name: Comparar con server/
         run: |
           if ! diff -r --exclude=.git --exclude=traccar-web base repo/server > diferencias.txt; then
-            echo "::error::server-patch.patch no coincide con server/. Regenera el parche (diff contra 102fa46)."
+            echo "::error::server-patch.patch no coincide con server/. Regenera el parche (diff contra v6.18.0)."
             head -n 200 diferencias.txt
             exit 1
           fi

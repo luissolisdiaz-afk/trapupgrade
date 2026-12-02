@@ -535,7 +535,7 @@ public final class Keys {
      */
     public static final ConfigKey<Boolean> EVENT_STATUS_ENABLE = new BooleanConfigKey(
             "event.status.enable",
-            List.of(KeyType.CONFIG),
+            List.of(KeyType.CONFIG, KeyType.DEVICE),
             false);
 
     /**
@@ -631,13 +631,6 @@ public final class Keys {
             List.of(KeyType.CONFIG));
 
     /**
-     * Throttle unknown device database queries when it sends repeated requests.
-     */
-    public static final ConfigKey<Boolean> DATABASE_THROTTLE_UNKNOWN = new BooleanConfigKey(
-            "database.throttleUnknown",
-            List.of(KeyType.CONFIG));
-
-    /**
      * Automatically register unknown devices in the database.
      */
     public static final ConfigKey<Boolean> DATABASE_REGISTER_UNKNOWN = new BooleanConfigKey(
@@ -666,8 +659,9 @@ public final class Keys {
             List.of(KeyType.CONFIG), "\\w{3,15}");
 
     /**
-     * Limit latest position queries to a certain time period in seconds. This is useful for TimescaleDB
-     * to avoid scanning all time chunks. Default value is 7776000 seconds (90 days). Zero value disables the limit.
+     * Limit latest position and device position cache queries to a certain time period in seconds.
+     * Useful for TimescaleDB to avoid scanning all time chunks. Default value is 7776000 seconds (90 days).
+     * Zero value disables the limit.
      */
     public static final ConfigKey<Long> DATABASE_POSITION_PERIOD = new LongConfigKey(
             "database.positionPeriod",
@@ -688,14 +682,12 @@ public final class Keys {
             List.of(KeyType.CONFIG));
 
     /**
-     * If not zero, enable batching of position inserts. The value is the flush interval in milliseconds; positions
-     * accumulated during this window are written as a single JDBC batch. Trades up to this much latency for
-     * higher throughput on busy servers.
+     * Flush interval for position inserts in milliseconds. Set to 0 to write each position immediately.
      */
     public static final ConfigKey<Long> DATABASE_POSITION_BATCH_INTERVAL = new LongConfigKey(
             "database.positionBatchInterval",
             List.of(KeyType.CONFIG),
-            0L);
+            100L);
 
     /**
      * Maximum number of positions written in a single batch. Default value is 100, which is safe across all supported
@@ -706,6 +698,23 @@ public final class Keys {
             "database.positionBatchSize",
             List.of(KeyType.CONFIG),
             100);
+
+    /**
+     * Maximum number of concurrent position batch writers.
+     */
+    public static final ConfigKey<Integer> DATABASE_POSITION_BATCH_THREADS = new IntegerConfigKey(
+            "database.positionBatchThreads",
+            List.of(KeyType.CONFIG),
+            4);
+
+    /**
+     * Delay processing updates to device status and latest position by this many milliseconds, merging updates
+     * per device. Zero disables buffering. Pending device state can be lost on a crash.
+     */
+    public static final ConfigKey<Long> DATABASE_DEVICE_UPDATE_INTERVAL = new LongConfigKey(
+            "database.deviceUpdateInterval",
+            List.of(KeyType.CONFIG),
+            0L);
 
     /**
      * Device limit for self registered users. Default value is -1, which indicates no limit.
@@ -1074,6 +1083,15 @@ public final class Keys {
             "server.forward.writeTimeout",
             List.of(KeyType.CONFIG),
             5000);
+
+    /**
+     * List of protocols to forward raw data for. If not specified, raw data is forwarded for all protocols.
+     * The value is a comma-separated list of protocol names.
+     * Example value: teltonika,osmand
+     */
+    public static final ConfigKey<String> SERVER_FORWARD_PROTOCOLS = new StringConfigKey(
+            "server.forward.protocols",
+            List.of(KeyType.CONFIG));
 
     /**
      * Connect timeout for the shared HTTP client in milliseconds, used for notifications and other outgoing
@@ -1626,6 +1644,13 @@ public final class Keys {
             List.of(KeyType.CONFIG));
 
     /**
+     * Enable server-side Excel report generation for downloads and email attachments. Disabled by default.
+     */
+    public static final ConfigKey<Boolean> REPORT_EXCEL_ENABLED = new BooleanConfigKey(
+            "report.excel.enabled",
+            List.of(KeyType.CONFIG));
+
+    /**
      * Maximum time period for reports in seconds. Can be useful to prevent users from requesting unreasonably long
      * reports. By default, there is no limit.
      */
@@ -1641,6 +1666,15 @@ public final class Keys {
             "report.maxPositions",
             List.of(KeyType.CONFIG),
             50000);
+
+    /**
+     * Maximum number of rows in a trips or stops report for on-demand geocoding, across all devices.
+     * Larger reports only use stored addresses. Set to 0 to disable report geocoding.
+     */
+    public static final ConfigKey<Integer> REPORT_GEOCODER_LIMIT = new IntegerConfigKey(
+            "report.geocoderLimit",
+            List.of(KeyType.CONFIG),
+            50);
 
     /**
      * Time threshold for fast reports. Fast reports are more efficient, but less accurate and missing some information.
@@ -1779,8 +1813,8 @@ public final class Keys {
             List.of(KeyType.CONFIG, KeyType.DEVICE));
 
     /**
-     * Filter records with fix time in the future. The value is specified in seconds. Records that have fix time more
-     * than the specified number of seconds later than current server time would be filtered out.
+     * Filter records with fix or device time in the future. The value is specified in seconds. Records that have fix
+     * or device time more than the specified number of seconds later than current server time would be filtered out.
      */
     public static final ConfigKey<Long> FILTER_FUTURE = new LongConfigKey(
             "filter.future",
@@ -1788,8 +1822,8 @@ public final class Keys {
             86400L);
 
     /**
-     * Filter records with fix time in the past. The value is specified in seconds. Records that have fix time more
-     * than the specified number of seconds before current server time would be filtered out.
+     * Filter records with fix or device time in the past. The value is specified in seconds. Records that have fix
+     * or device time more than the specified number of seconds before current server time would be filtered out.
      */
     public static final ConfigKey<Long> FILTER_PAST = new LongConfigKey(
             "filter.past",
@@ -1924,6 +1958,15 @@ public final class Keys {
             List.of(KeyType.CONFIG));
 
     /**
+     * Replace coordinates of invalid (valid field is set to false) positions with the last known coordinates.
+     * Requires 'coordinates.filter' to be enabled. Disabled by default.
+     */
+    public static final ConfigKey<Boolean> COORDINATES_FILTER_INVALID = new BooleanConfigKey(
+            "coordinates.filterInvalid",
+            List.of(KeyType.CONFIG),
+            false);
+
+    /**
      * Distance in meters. Distances below this value get handled as explained in 'coordinates.filter'.
      */
     public static final ConfigKey<Integer> COORDINATES_MIN_ERROR = new IntegerConfigKey(
@@ -1980,6 +2023,22 @@ public final class Keys {
     public static final ConfigKey<Boolean> PROCESSING_COMPUTED_ATTRIBUTES_LAST_ATTRIBUTES = new BooleanConfigKey(
             "processing.computedAttributes.lastAttributes",
             List.of(KeyType.CONFIG));
+
+    /**
+     * Maximum number of parsed computed attribute expressions to cache. Zero disables caching.
+     */
+    public static final ConfigKey<Integer> PROCESSING_COMPUTED_ATTRIBUTES_CACHE_SIZE = new IntegerConfigKey(
+            "processing.computedAttributes.cacheSize",
+            List.of(KeyType.CONFIG),
+            128);
+
+    /**
+     * Cache computed attribute expressions shorter than this number of characters.
+     */
+    public static final ConfigKey<Integer> PROCESSING_COMPUTED_ATTRIBUTES_CACHE_THRESHOLD = new IntegerConfigKey(
+            "processing.computedAttributes.cacheThreshold",
+            List.of(KeyType.CONFIG),
+            1024);
 
     /**
      * Enable local variables declaration.

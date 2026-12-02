@@ -43,7 +43,7 @@ const MapCurrentLocation = () => {
               enableHighAccuracy: true,
               timeout: 5000,
             },
-            trackUserLocation: false,
+            trackUserLocation: true,
           })
         : new NoSecureLocationControl(t('mapLocationNeedsHttps'));
     map.addControl(control, position);

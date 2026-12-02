@@ -6,12 +6,12 @@ set -euo pipefail
 REPO="$(cd "$(dirname "$0")" && pwd)"
 PATCH="$(readlink -f "${1:-$REPO/server-patch.patch}")"
 WEBZIP="${2:+$(readlink -f "$2")}"
-BASE=102fa46   # commit de Traccar sobre el que se hizo el parche
+BASE=v6.18.0   # versión de Traccar sobre la que se hizo el parche (commit 9d36818)
 sudo apt update
 sudo apt install -y openjdk-21-jdk git unzip ffmpeg nodejs npm
 WORK=$HOME/traccar-build; mkdir -p "$WORK"; cd "$WORK"
 [ -d traccar ] || git clone --recursive https://github.com/traccar/traccar.git
-cd traccar && git checkout -q $BASE && git submodule update --init --recursive
+cd traccar && git fetch -q --tags origin && git checkout -q $BASE && git submodule update --init --recursive
 git apply "$PATCH"
 ./gradlew assemble
 # --- web ---
