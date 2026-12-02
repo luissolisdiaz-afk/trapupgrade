@@ -69,7 +69,12 @@ const LogsPage = () => {
             <TableRow key={index}>
               <TableCell className={classes.columnAction} padding="none">
                 {item.deviceId ? (
-                  <IconButton color="success" size="small" disabled>
+                  <IconButton
+                    aria-label={t('sharedRegistered')}
+                    color="success"
+                    size="small"
+                    disabled
+                  >
                     <CheckCircleOutlineIcon fontSize="small" />
                   </IconButton>
                 ) : (
@@ -94,6 +99,8 @@ const LogsPage = () => {
       <div ref={bottomRef} />
       <BaseFab
         color={autoScroll ? 'primary' : 'default'}
+        label={t('sharedAutoScroll')}
+        pressed={autoScroll}
         onClick={() => setAutoScroll(!autoScroll)}
       >
         <VerticalAlignBottomIcon />

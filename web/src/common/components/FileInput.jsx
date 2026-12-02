@@ -3,8 +3,10 @@ import TextField from '@mui/material/TextField';
 import IconButton from '@mui/material/IconButton';
 import InputAdornment from '@mui/material/InputAdornment';
 import CloseIcon from '@mui/icons-material/Close';
+import { useTranslation } from './LocalizationProvider';
 
 const FileInput = ({ placeholder, value, onChange, slotProps }) => {
+  const t = useTranslation();
   const inputRef = useRef(null);
 
   const openPicker = () => inputRef.current?.click();
@@ -32,19 +34,30 @@ const FileInput = ({ placeholder, value, onChange, slotProps }) => {
         value={value?.name ?? ''}
         placeholder={placeholder}
         onClick={openPicker}
+        onKeyDown={(event) => {
+          if (event.target.tagName === 'INPUT' && (event.key === 'Enter' || event.key === ' ')) {
+            event.preventDefault();
+            openPicker();
+          }
+        }}
         slotProps={{
           input: {
             readOnly: true,
             sx: { cursor: 'pointer' },
             endAdornment: value && (
               <InputAdornment position="end">
-                <IconButton size="small" edge="end" onClick={handleClear}>
+                <IconButton
+                  size="small"
+                  edge="end"
+                  aria-label={t('sharedClear')}
+                  onClick={handleClear}
+                >
                   <CloseIcon fontSize="small" />
                 </IconButton>
               </InputAdornment>
             ),
           },
-          htmlInput: { sx: { cursor: 'pointer' } },
+          htmlInput: { sx: { cursor: 'pointer' }, 'aria-label': placeholder },
         }}
       />
     </>

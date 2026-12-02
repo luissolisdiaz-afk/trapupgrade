@@ -41,7 +41,7 @@ import { useTranslation } from '../common/components/LocalizationProvider';
 import { useManager } from '../common/util/permissions';
 import { prefixString } from '../common/util/stringUtils';
 import { formatTime } from '../common/util/formatter';
-import { blueGradient, brand } from '../builder/style';
+import { blueGradient, brand, textColor } from '../builder/style';
 import useDashboardData from './useDashboardData';
 
 const DAY = 24 * 3600 * 1000;
@@ -55,7 +55,7 @@ const isTrue = (value) => value === true || value === 'true';
 const Panel = ({ icon, title, action, children, sx }) => (
   <Card sx={{ borderRadius: '16px', p: 2, boxShadow: '0 1px 6px rgba(15, 33, 71, 0.12)', ...sx }}>
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
-      <Box sx={{ color: brand.blue, display: 'flex' }}>{icon}</Box>
+      <Box sx={{ color: (theme) => textColor(theme, 'blue'), display: 'flex' }}>{icon}</Box>
       <Typography variant="subtitle1" fontWeight={700} sx={{ flex: 1 }}>
         {title}
       </Typography>
@@ -65,9 +65,9 @@ const Panel = ({ icon, title, action, children, sx }) => (
   </Card>
 );
 
-const Stat = ({ label, value, color }) => (
+const Stat = ({ label, value, tone }) => (
   <Box sx={{ flex: 1, minWidth: 90, p: 1.5, borderRadius: '12px', bgcolor: 'action.hover' }}>
-    <Typography variant="h5" fontWeight={700} sx={{ color }}>
+    <Typography variant="h5" fontWeight={700} sx={{ color: (theme) => textColor(theme, tone) }}>
       {value}
     </Typography>
     <Typography variant="caption" color="textSecondary">
@@ -180,7 +180,7 @@ const DashboardPage = () => {
     { name: t('dashOnline'), value: stats.connectivity.online, color: brand.green },
     { name: t('dashRecent'), value: stats.connectivity.recent, color: brand.orange },
     { name: t('dashOffline24'), value: stats.connectivity.offline, color: brand.red },
-    { name: t('dashNever'), value: stats.connectivity.never, color: '#9e9e9e' },
+    { name: t('dashNever'), value: stats.connectivity.never, color: '#757575' },
   ];
 
   const quick = [
@@ -204,7 +204,7 @@ const DashboardPage = () => {
       <Box sx={{ maxWidth: 1400, mx: 'auto', display: 'flex', flexDirection: 'column', gap: 2 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
           <Box sx={{ flex: 1 }}>
-            <Typography variant="h5" fontWeight={700} color={brand.navy}>
+            <Typography variant="h5" fontWeight={700} sx={{ color: textColor(theme, 'navy') }}>
               {t('dashboardTitle')}
             </Typography>
             <Typography variant="body2" color="textSecondary">
@@ -276,9 +276,9 @@ const DashboardPage = () => {
 
           <Panel icon={<DirectionsCarIcon />} title={`${t('dashUnits')} · ${stats.total}`}>
             <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-              <Stat label={t('dashActive')} value={stats.units.active} color={brand.green} />
-              <Stat label={t('dashSuspended')} value={stats.units.suspended} color={brand.red} />
-              <Stat label={t('dashWorkshop')} value={stats.units.workshop} color={brand.orange} />
+              <Stat label={t('dashActive')} value={stats.units.active} tone="green" />
+              <Stat label={t('dashSuspended')} value={stats.units.suspended} tone="red" />
+              <Stat label={t('dashWorkshop')} value={stats.units.workshop} tone="orange" />
             </Box>
             <Typography variant="caption" color="textSecondary" sx={{ display: 'block', mt: 1 }}>
               {t('dashWorkshopHint')}
@@ -286,7 +286,7 @@ const DashboardPage = () => {
           </Panel>
 
           <Panel icon={<SpeedIcon />} title={t('dashDailyUse')}>
-            <Typography variant="h3" fontWeight={700} sx={{ color: brand.blue }}>
+            <Typography variant="h3" fontWeight={700} sx={{ color: textColor(theme, 'blue') }}>
               {usage}%
             </Typography>
             <LinearProgress
@@ -307,7 +307,10 @@ const DashboardPage = () => {
             gridTemplateColumns: 'repeat(auto-fit, minmax(380px, 1fr))',
           }}
         >
-          <Panel icon={<WarningAmberIcon sx={{ color: brand.red }} />} title={t('dashCritical')}>
+          <Panel
+            icon={<WarningAmberIcon sx={{ color: textColor(theme, 'red') }} />}
+            title={t('dashCritical')}
+          >
             {critical.length === 0 ? (
               <Empty text={t('dashNoCritical')} />
             ) : (
@@ -330,7 +333,10 @@ const DashboardPage = () => {
             <More count={criticalAll.length - critical.length} label={t('dashMore')} />
           </Panel>
 
-          <Panel icon={<BatteryAlertIcon sx={{ color: brand.orange }} />} title={t('dashHardware')}>
+          <Panel
+            icon={<BatteryAlertIcon sx={{ color: textColor(theme, 'orange') }} />}
+            title={t('dashHardware')}
+          >
             {stats.lowBattery.length === 0 ? (
               <Empty text={t('dashNoHardware')} />
             ) : (
@@ -411,14 +417,10 @@ const DashboardPage = () => {
             <Stat
               label={t('dashKm')}
               value={`${Math.round(data.km).toLocaleString()} km`}
-              color={brand.blue}
+              tone="blue"
             />
-            <Stat
-              label={t('dashIdle')}
-              value={`${data.idleHours.toFixed(1)} h`}
-              color={brand.orange}
-            />
-            <Stat label={t('dashOverspeedToday')} value={data.overspeedToday} color={brand.red} />
+            <Stat label={t('dashIdle')} value={`${data.idleHours.toFixed(1)} h`} tone="orange" />
+            <Stat label={t('dashOverspeedToday')} value={data.overspeedToday} tone="red" />
           </Box>
           <Typography variant="caption" color="textSecondary" sx={{ display: 'block', mt: 1 }}>
             {t('dashIdleHint')}

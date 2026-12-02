@@ -312,11 +312,19 @@ const EventReportPage = () => {
                     <TableCell className={classes.columnAction} padding="none">
                       {(item.positionId &&
                         (selectedItem === item ? (
-                          <IconButton size="small" onClick={() => setSelectedItem(null)}>
+                          <IconButton
+                            aria-label={t('sharedHideFromMap')}
+                            size="small"
+                            onClick={() => setSelectedItem(null)}
+                          >
                             <GpsFixedIcon fontSize="small" />
                           </IconButton>
                         ) : (
-                          <IconButton size="small" onClick={() => setSelectedItem(item)}>
+                          <IconButton
+                            aria-label={t('sharedShowOnMap')}
+                            size="small"
+                            onClick={() => setSelectedItem(item)}
+                          >
                             <LocationSearchingIcon fontSize="small" />
                           </IconButton>
                         ))) ||

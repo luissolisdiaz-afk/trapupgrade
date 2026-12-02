@@ -22,14 +22,15 @@ const LogoImage = ({ color }) => {
 
   const logo = useSelector((state) => state.session.server.attributes?.logo);
   const logoInverted = useSelector((state) => state.session.server.attributes?.logoInverted);
+  const title = useSelector((state) => state.session.server.attributes?.title) || 'Traccar';
 
   if (logo) {
     if (expanded && logoInverted) {
-      return <img className={classes.image} src={logoInverted} alt="" />;
+      return <img className={classes.image} src={logoInverted} alt={title} />;
     }
-    return <img className={classes.image} src={logo} alt="" />;
+    return <img className={classes.image} src={logo} alt={title} />;
   }
-  return <Logo className={classes.image} style={{ color }} />;
+  return <Logo className={classes.image} style={{ color }} role="img" aria-label={title} />;
 };
 
 export default LogoImage;

@@ -375,6 +375,7 @@ const PreferencesPage = () => {
                   <InputAdornment position="end">
                     <div className={classes.verticalActions}>
                       <IconButton
+                        aria-label={t('sharedGenerate')}
                         size="small"
                         edge="end"
                         onClick={generateToken}
@@ -383,6 +384,7 @@ const PreferencesPage = () => {
                         <CachedIcon fontSize="small" />
                       </IconButton>
                       <IconButton
+                        aria-label={t('sharedCopy')}
                         size="small"
                         edge="end"
                         onClick={() => navigator.clipboard.writeText(token)}

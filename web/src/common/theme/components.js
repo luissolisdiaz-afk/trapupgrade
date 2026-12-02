@@ -11,11 +11,36 @@ export default {
       }),
     },
   },
+  // Foco visible al navegar con teclado (Tab): contorno de 2 px alrededor del control.
+  MuiButtonBase: {
+    styleOverrides: {
+      root: {
+        '&.Mui-focusVisible': {
+          outline: '2px solid currentColor',
+          outlineOffset: 2,
+        },
+      },
+    },
+  },
   MuiButton: {
     styleOverrides: {
       sizeMedium: {
         height: '40px',
       },
+      contained: ({ theme, ownerState }) => ({
+        '&.Mui-focusVisible': {
+          outlineColor: theme.palette[ownerState.color]?.main || theme.palette.primary.main,
+        },
+      }),
+    },
+  },
+  MuiFab: {
+    styleOverrides: {
+      root: ({ theme, ownerState }) => ({
+        '&.Mui-focusVisible': {
+          outlineColor: theme.palette[ownerState.color]?.main || theme.palette.text.primary,
+        },
+      }),
     },
   },
   MuiFormControl: {

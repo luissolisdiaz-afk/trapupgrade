@@ -15,8 +15,16 @@ export default (server, darkMode) => ({
     main:
       validatedColor(server?.attributes?.colorSecondary) || (darkMode ? green[200] : green[800]),
   },
+  // Tonos de aviso e informacion mas oscuros en modo claro para que el texto
+  // cumpla contraste WCAG AA (4.5:1) sobre blanco. En modo oscuro se usan los de MUI.
+  ...(darkMode
+    ? {}
+    : {
+        warning: { main: '#b35900' },
+        info: { main: '#0277bd' },
+      }),
   neutral: {
-    main: grey[500],
+    main: darkMode ? grey[500] : grey[600],
   },
   geometry: {
     main: '#3bb2d0',

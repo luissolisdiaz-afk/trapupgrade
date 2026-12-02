@@ -171,7 +171,11 @@ const LoginPage = () => {
     <LoginLayout>
       <div className={classes.options}>
         {nativeEnvironment && changeEnabled && (
-          <IconButton color="primary" onClick={() => navigate('/change-server')}>
+          <IconButton
+            aria-label={t('settingsServer')}
+            color="primary"
+            onClick={() => navigate('/change-server')}
+          >
             <Tooltip
               title={`${t('settingsServer')}: ${window.location.hostname}`}
               open={showServerTooltip}
@@ -182,7 +186,11 @@ const LoginPage = () => {
           </IconButton>
         )}
         {!nativeEnvironment && (
-          <IconButton color="primary" onClick={() => setShowQr(true)}>
+          <IconButton
+            aria-label={t('sharedQrCode')}
+            color="primary"
+            onClick={() => setShowQr(true)}
+          >
             <QrCode2Icon />
           </IconButton>
         )}
@@ -269,6 +277,8 @@ const LoginPage = () => {
           <div className={classes.extraContainer}>
             {registrationEnabled && (
               <Link
+                component="button"
+                type="button"
                 onClick={() => navigate('/register')}
                 className={classes.link}
                 underline="none"
@@ -279,6 +289,8 @@ const LoginPage = () => {
             )}
             {emailEnabled && (
               <Link
+                component="button"
+                type="button"
                 onClick={() => navigate('/reset-password')}
                 className={classes.link}
                 underline="none"
