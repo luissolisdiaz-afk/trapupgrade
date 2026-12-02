@@ -17,11 +17,12 @@ import MenuIcon from '@mui/icons-material/Menu';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from './LocalizationProvider';
 import BackIcon from './BackIcon';
+import { brand, brandGradient } from '../../builder/style';
 
 const darkDrawer = {
-  backgroundColor: '#0b1b3b',
+  backgroundColor: brand.navy,
   backgroundImage: 'none',
-  color: '#cfd9ee',
+  color: '#C9D2DC',
   '& .MuiIconButton-root, & .MuiTypography-root': {
     color: '#fff',
   },
@@ -29,7 +30,7 @@ const darkDrawer = {
     borderColor: 'rgba(255, 255, 255, 0.12)',
   },
   '& .MuiListItemIcon-root': {
-    color: '#9fb2d6',
+    color: '#AEB8C6',
     minWidth: 40,
   },
   '& .MuiListItemButton-root': {
@@ -43,10 +44,10 @@ const darkDrawer = {
     outlineColor: '#fff',
   },
   '& .MuiListItemButton-root.Mui-selected, & .MuiListItemButton-root.Mui-selected:hover': {
-    background: 'linear-gradient(90deg, #0b5fe8, #0a45c9)',
-    color: '#fff',
-    '& .MuiListItemIcon-root': {
-      color: '#fff',
+    background: brandGradient,
+    color: brand.navy,
+    '& .MuiListItemIcon-root, & .MuiTypography-root': {
+      color: brand.navy,
     },
   },
 };

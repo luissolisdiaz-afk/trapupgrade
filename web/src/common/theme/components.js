@@ -22,8 +22,24 @@ export default {
       },
     },
   },
+  // Tarjetas blancas redondeadas con sombra suave.
+  MuiCard: {
+    styleOverrides: {
+      root: ({ theme }) => ({
+        borderRadius: 16,
+        boxShadow:
+          theme.palette.mode === 'dark'
+            ? '0 1px 3px rgba(0, 0, 0, 0.4)'
+            : '0 1px 3px rgba(26, 30, 36, 0.06), 0 6px 20px rgba(26, 30, 36, 0.06)',
+      }),
+    },
+  },
   MuiButton: {
     styleOverrides: {
+      root: {
+        textTransform: 'none',
+        fontWeight: 600,
+      },
       sizeMedium: {
         height: '40px',
       },

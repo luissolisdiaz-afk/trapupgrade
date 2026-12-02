@@ -183,7 +183,7 @@ const WidgetView = ({ widget, data }) => {
           <BarChart data={rows} margin={{ top: 24, right: 8, bottom: 0, left: -8 }}>
             <defs>
               <linearGradient id={`bar-${widget.id}`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#2a73ff" />
+                <stop offset="0%" stopColor={brand.blue} />
                 <stop offset="100%" stopColor={brand.blueDark} />
               </linearGradient>
             </defs>

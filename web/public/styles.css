@@ -10,7 +10,7 @@ body {
 
 @media (prefers-color-scheme: dark) {
   body {
-    background: black;
+    background: #1a1e24;
   }
 }
 

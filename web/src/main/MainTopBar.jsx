@@ -104,7 +104,7 @@ const MainTopBar = ({ toolbarProps, onEventsClick, showSearch }) => {
         onClick={(e) => setAnchorEl(e.currentTarget)}
         sx={{ p: 0 }}
       >
-        <Avatar sx={{ bgcolor: '#0f2147', width: 40, height: 40, fontSize: 16 }}>
+        <Avatar sx={{ bgcolor: '#1F7A78', width: 40, height: 40, fontSize: 16 }}>
           {initials(user.name)}
         </Avatar>
       </IconButton>
