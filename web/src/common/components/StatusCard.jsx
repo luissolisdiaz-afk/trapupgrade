@@ -75,6 +75,21 @@ const useStyles = makeStyles()((theme, { desktopPadding }) => ({
     gap: theme.spacing(1.5),
     padding: theme.spacing(1.5, 1.5, 0, 2),
   },
+  name: {
+    lineHeight: 1.25,
+    display: '-webkit-box',
+    WebkitBoxOrient: 'vertical',
+    WebkitLineClamp: 2,
+    overflow: 'hidden',
+    overflowWrap: 'anywhere',
+  },
+  subtitle: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: theme.spacing(1),
+    marginTop: theme.spacing(0.5),
+    minWidth: 0,
+  },
   summary: {
     display: 'grid',
     gridTemplateColumns: '1fr 1fr',
@@ -154,7 +169,7 @@ const useStyles = makeStyles()((theme, { desktopPadding }) => ({
     },
     [theme.breakpoints.down('md')]: {
       left: '50%',
-      bottom: `calc(${theme.spacing(3)} + ${theme.dimensions.bottomBarHeight}px)`,
+      bottom: `calc(${theme.spacing(3)} + ${theme.dimensions.bottomBarHeight}px + ${theme.dimensions.safeBottom})`,
     },
     transform: 'translateX(-50%)',
   },
@@ -489,16 +504,19 @@ const StatusCard = ({ deviceId, position, onClose, disableActions, desktopPaddin
                   />
                 </Avatar>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <Typography variant="h6" fontWeight={700} noWrap>
+                  {/* hasta 2 lineas: en el celular el nombre no queda cortado en "Camionet..." */}
+                  <Typography variant="h6" fontWeight={700} className={classes.name}>
                     {device.name}
                   </Typography>
-                  {device.attributes?.plate && (
-                    <Typography variant="caption" color="text.secondary" noWrap component="div">
-                      {device.attributes.plate}
-                    </Typography>
-                  )}
+                  <div className={classes.subtitle}>
+                    <Chip size="small" color={simpleState.color} label={simpleState.label} />
+                    {device.attributes?.plate && (
+                      <Typography variant="caption" color="text.secondary" noWrap component="span">
+                        {device.attributes.plate}
+                      </Typography>
+                    )}
+                  </div>
                 </div>
-                <Chip size="small" color={simpleState.color} label={simpleState.label} />
                 <IconButton
                   size="small"
                   aria-label={t('sharedClose')}

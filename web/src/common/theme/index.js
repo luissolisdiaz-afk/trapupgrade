@@ -12,6 +12,8 @@ export default (server, darkMode, direction) =>
           fontFamily: 'Roboto,Segoe UI,Helvetica Neue,Arial,sans-serif',
         },
         palette: palette(server, darkMode),
+        // Esquinas redondeadas al estilo de las tarjetas Roadsafe.
+        shape: { borderRadius: 10 },
         direction,
         dimensions,
         components,

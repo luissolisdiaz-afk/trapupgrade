@@ -1,20 +1,22 @@
 import { useTheme, useMediaQuery } from '@mui/material';
 import { useSelector } from 'react-redux';
 import { makeStyles } from 'tss-react/mui';
-import Logo from '../resources/images/logo.svg?react';
+import logoDark from '../resources/images/roadsafe-logo-oscuro.svg';
+import logoLight from '../resources/images/roadsafe-logo-claro.svg';
 
 const useStyles = makeStyles()((theme) => ({
   image: {
     alignSelf: 'center',
     maxWidth: '240px',
-    maxHeight: '120px',
+    maxHeight: '160px',
     width: 'auto',
     height: 'auto',
     margin: theme.spacing(2),
   },
 }));
 
-const LogoImage = ({ color }) => {
+// dark: el logo va sobre fondo oscuro (palabra en blanco hueso); si no, la version para fondo claro.
+const LogoImage = ({ dark }) => {
   const theme = useTheme();
   const { classes } = useStyles();
 
@@ -30,7 +32,7 @@ const LogoImage = ({ color }) => {
     }
     return <img className={classes.image} src={logo} alt={title} />;
   }
-  return <Logo className={classes.image} style={{ color }} role="img" aria-label={title} />;
+  return <img className={classes.image} src={dark ? logoDark : logoLight} alt={title} />;
 };
 
 export default LogoImage;

@@ -17,6 +17,7 @@ import { messagesActions } from '../store';
 import MapScale from '../map/MapScale';
 import BackIcon from '../common/components/BackIcon';
 import fetchOrThrow from '../common/util/fetchOrThrow';
+import { brand } from '../builder/style';
 import MainSidebar from '../main/MainSidebar';
 
 const useStyles = makeStyles()((theme) => ({
@@ -53,10 +54,21 @@ const useStyles = makeStyles()((theme) => ({
   fileInput: {
     display: 'none',
   },
+  header: {
+    backgroundColor: brand.navy,
+    color: brand.bone,
+    '& .MuiIconButton-root': {
+      color: brand.bone,
+    },
+    '& .Mui-focusVisible': {
+      outlineColor: '#fff',
+    },
+  },
   desktopRoot: {
     height: '100%',
     display: 'flex',
-    background: theme.palette.mode === 'dark' ? theme.palette.background.default : '#eef3fb',
+    background:
+      theme.palette.mode === 'dark' ? theme.palette.background.default : brand.pageBackground,
   },
   desktopColumn: {
     flex: 1,
@@ -193,7 +205,7 @@ const GeofencesPage = () => {
     <div className={classes.root}>
       <div className={classes.content}>
         <Paper square className={classes.drawer}>
-          <Toolbar>
+          <Toolbar className={classes.header}>
             <IconButton
               edge="start"
               sx={{ mr: 2 }}

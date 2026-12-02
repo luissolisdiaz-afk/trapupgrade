@@ -9,9 +9,11 @@ import BarChartIcon from '@mui/icons-material/BarChart';
 import DashboardIcon from '@mui/icons-material/Dashboard';
 import VideocamIcon from '@mui/icons-material/Videocam';
 import SettingsIcon from '@mui/icons-material/Settings';
-import LocationOnIcon from '@mui/icons-material/LocationOn';
 import useFeatures from '../common/util/useFeatures';
 import { useTranslation } from '../common/components/LocalizationProvider';
+import { brand, brandGradient } from '../builder/style';
+import logoHorizontal from '../resources/images/roadsafe-horizontal-oscuro.svg';
+import logoIcon from '../resources/images/roadsafe-icono.svg';
 
 export const SIDEBAR_WIDTH = 208;
 
@@ -21,8 +23,8 @@ const useStyles = makeStyles()(() => ({
     flexShrink: 0,
     display: 'flex',
     flexDirection: 'column',
-    background: '#0b1b3b',
-    color: '#cfd9ee',
+    background: brand.navy,
+    color: '#C9D2DC',
     '@media print': {
       display: 'none',
     },
@@ -36,7 +38,7 @@ const useStyles = makeStyles()(() => ({
   },
   logo: {
     maxWidth: '100%',
-    maxHeight: 44,
+    maxHeight: 56,
   },
   list: {
     flex: 1,
@@ -44,7 +46,7 @@ const useStyles = makeStyles()(() => ({
     '& .MuiListItemButton-root': {
       borderRadius: 10,
       marginBottom: 4,
-      color: '#cfd9ee',
+      color: '#C9D2DC',
       '&:hover': {
         backgroundColor: 'rgba(255, 255, 255, 0.08)',
       },
@@ -53,19 +55,21 @@ const useStyles = makeStyles()(() => ({
       },
     },
     '& .MuiListItemIcon-root': {
-      color: '#9fb2d6',
+      color: '#AEB8C6',
       minWidth: 40,
     },
     '& .MuiListItemButton-root.Mui-selected, & .MuiListItemButton-root.Mui-selected:hover': {
-      background: 'linear-gradient(90deg, #0b5fe8, #0a45c9)',
-      color: '#fff',
+      background: brandGradient,
+      color: brand.navy,
       '& .MuiListItemIcon-root': {
-        color: '#fff',
+        color: brand.navy,
       },
     },
   },
   status: {
     margin: 12,
+    minHeight: 88,
+    boxSizing: 'border-box',
     padding: '12px 14px',
     borderRadius: 12,
     background: 'rgba(255, 255, 255, 0.06)',
@@ -91,7 +95,8 @@ const MainSidebar = () => {
   const devices = useSelector((state) => state.devices.items);
   const selectedId = useSelector((state) => state.devices.selectedId);
 
-  const brandName = server.attributes?.['ui.brandName'] || 'ROADSAFE';
+  const customName = server.attributes?.['ui.brandName'];
+  const brandName = customName || 'ROADSAFE';
   const brandSubtitle = server.attributes?.['ui.brandSubtitle'] ?? 'GPS & IoT';
   const logo = server.attributes?.logoInverted || server.attributes?.logo;
 
@@ -140,17 +145,26 @@ const MainSidebar = () => {
   return (
     <div className={classes.root} data-skip-nav>
       <div className={classes.brand}>
-        {logo ? (
-          <img className={classes.logo} src={logo} alt={brandName} />
-        ) : (
+        {logo && <img className={classes.logo} src={logo} alt={brandName} />}
+        {!logo && !customName && (
+          // medidas fijas: el menu no salta hacia abajo cuando termina de cargar el logo
+          <img
+            className={classes.logo}
+            src={logoHorizontal}
+            alt={brandName}
+            width={162}
+            height={56}
+          />
+        )}
+        {!logo && customName && (
           <>
-            <LocationOnIcon sx={{ fontSize: 40, color: '#2a73ff' }} />
+            <img src={logoIcon} alt="" width={40} height={40} />
             <Box>
               <Typography sx={{ fontWeight: 800, letterSpacing: 0.5, lineHeight: 1.1 }}>
                 {brandName}
               </Typography>
               {brandSubtitle && (
-                <Typography variant="caption" sx={{ color: '#9fb2d6' }}>
+                <Typography variant="caption" sx={{ color: '#AEB8C6' }}>
                   {brandSubtitle}
                 </Typography>
               )}
@@ -183,7 +197,7 @@ const MainSidebar = () => {
           {socket ? t('systemOnline') : t('systemOffline')}
         </Typography>
         {lastUpdate && (
-          <Typography variant="caption" sx={{ color: '#9fb2d6', display: 'block', mt: 0.5 }}>
+          <Typography variant="caption" sx={{ color: '#AEB8C6', display: 'block', mt: 0.5 }}>
             {t('systemLastUpdate')}
             <br />
             {lastUpdate.format('HH:mm · DD/MM/YYYY')}

@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { ThemeProvider, useMediaQuery } from '@mui/material';
 import { CacheProvider } from '@emotion/react';
@@ -27,6 +28,16 @@ const AppThemeProvider = ({ children }) => {
   const darkMode = useAttributePreference('darkMode', preferDarkMode);
 
   const themeInstance = theme(server, darkMode, direction);
+  const barColor = themeInstance.palette.background.paper;
+
+  // La barra de estado del celular toma el color de la parte de arriba de la pagina.
+  // Si el usuario eligio modo claro u oscuro a mano, se ajusta a esa eleccion.
+  useEffect(() => {
+    document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+      meta.setAttribute('content', barColor);
+    });
+    document.documentElement.style.colorScheme = darkMode ? 'dark' : 'light';
+  }, [barColor, darkMode]);
 
   return (
     <CacheProvider value={cache[direction]}>

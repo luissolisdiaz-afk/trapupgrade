@@ -61,8 +61,9 @@ const useStyles = makeStyles()((theme) => ({
   warning: {
     color: theme.palette.warning.main,
   },
+  // en modo oscuro el rojo normal no llega al contraste AA sobre la tarjeta: se usa el claro
   error: {
-    color: theme.palette.error.main,
+    color: theme.palette.mode === 'dark' ? theme.palette.error.light : theme.palette.error.main,
   },
   neutral: {
     color: theme.palette.neutral.main,
@@ -70,13 +71,6 @@ const useStyles = makeStyles()((theme) => ({
   selected: {
     backgroundColor: theme.palette.action.selected,
     boxShadow: `inset 3px 0 0 ${theme.palette.primary.main}`,
-  },
-  statusDot: {
-    width: 9,
-    height: 9,
-    borderRadius: '50%',
-    flexShrink: 0,
-    marginRight: theme.spacing(1.5),
   },
   speed: {
     marginLeft: theme.spacing(1),
@@ -89,11 +83,11 @@ const useStyles = makeStyles()((theme) => ({
     color: theme.palette.text.secondary,
   },
   speedMoving: {
-    color: theme.palette.success.dark,
+    color: theme.palette.mode === 'dark' ? theme.palette.success.main : theme.palette.success.dark,
     fontWeight: 700,
   },
   speedOver: {
-    color: theme.palette.error.main,
+    color: theme.palette.mode === 'dark' ? theme.palette.error.light : theme.palette.error.main,
     fontWeight: 700,
   },
   speedUnit: {
@@ -181,10 +175,6 @@ const DeviceRow = ({ devices, index, style }) => {
         selected={selectedDeviceId === item.id}
         className={selectedDeviceId === item.id ? classes.selected : null}
       >
-        <span
-          className={classes.statusDot}
-          style={{ background: item.status === 'online' ? '#35c759' : '#9e9e9e' }}
-        />
         <ListItemAvatar>
           <Avatar sx={{ bgcolor: item.status === 'online' ? '#2e9e44' : '#757575' }}>
             <img

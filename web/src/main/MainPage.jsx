@@ -66,7 +66,7 @@ const useStyles = makeStyles()((theme) => ({
   desktopRoot: {
     height: '100%',
     display: 'flex',
-    background: theme.palette.mode === 'dark' ? theme.palette.background.default : '#eef3fb',
+    background: theme.palette.mode === 'dark' ? theme.palette.background.default : '#F4F5F1',
   },
   desktopColumn: {
     flex: 1,

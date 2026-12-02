@@ -3,7 +3,7 @@ Traccar modificado (servidor + web).
 - `server/`: Traccar (base Traccar v6.18.0, commit 9d36818) con grabaciones de tarjeta SD (JT808/JT1078), límite de velocidad OSM por dispositivo y caché.
 - `web/`: frontend con sidebar, Cámaras, Report Builder, envío rápido de comandos y marca editable.
 - `server-patch.patch`: cambios del servidor como parche.
-- `instalar-traccar.sh`: instala en Linux (Raspberry Pi 4 64-bit o Contabo).
+- `instalar-traccar.sh`: instala en Linux (Raspberry Pi 4 64-bit o Contabo). Traccar corre con su propio usuario `traccar` (no root). En un servidor público: `DOMINIO=gps.roadsafe.cl ./instalar-traccar.sh` deja la web solo en `127.0.0.1:8082` y prepara `setup/nginx-traccar.conf` (HTTPS, cabeceras de seguridad y límite de intentos de login) con los pasos de nginx, certbot y firewall.
 Sin compilar ni probar con cámara real: ejecutar `./gradlew test` y `npm run lint && npm run build`.
 
 ## Alertas por WhatsApp (Evolution API)

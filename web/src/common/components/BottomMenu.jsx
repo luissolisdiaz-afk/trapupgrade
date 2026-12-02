@@ -23,6 +23,15 @@ import useFeatures from '../util/useFeatures';
 import { useTranslation } from './LocalizationProvider';
 import { useRestriction } from '../util/permissions';
 import { nativePostMessage } from './NativeInterface';
+import { brand } from '../../builder/style';
+
+// Barra inferior del movil en azul noche, con la opcion activa en turquesa (9,7:1).
+const navSx = {
+  backgroundColor: brand.navy,
+  '& .MuiBottomNavigationAction-root': { color: '#AEB8C6' },
+  '& .MuiBottomNavigationAction-root.Mui-selected': { color: '#77D4D2' },
+  '& .Mui-focusVisible': { outlineColor: '#fff' },
+};
 
 const BottomMenu = () => {
   const navigate = useNavigate();
@@ -135,8 +144,12 @@ const BottomMenu = () => {
   };
 
   return (
-    <Paper square elevation={3}>
-      <BottomNavigation value={currentSelection()} onChange={handleSelection} showLabels>
+    <Paper
+      square
+      elevation={3}
+      sx={{ pb: 'env(safe-area-inset-bottom, 0px)', backgroundColor: brand.navy }}
+    >
+      <BottomNavigation value={currentSelection()} onChange={handleSelection} showLabels sx={navSx}>
         <BottomNavigationAction
           label={t('mapTitle')}
           icon={

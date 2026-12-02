@@ -285,7 +285,7 @@ const ServerPage = () => {
                           maxWidth: 110,
                           padding: 6,
                           borderRadius: 6,
-                          background: dark ? '#0b1b3b' : '#f5f5f5',
+                          background: dark ? '#1A1E24' : '#F4F5F1',
                         }}
                       />
                     )}
