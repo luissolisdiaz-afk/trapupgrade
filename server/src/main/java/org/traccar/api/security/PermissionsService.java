@@ -37,8 +37,10 @@ import org.traccar.storage.query.Condition;
 import org.traccar.storage.query.Request;
 
 import jakarta.inject.Inject;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 @RequestScoped
 public class PermissionsService {
@@ -185,6 +187,11 @@ public class PermissionsService {
      */
     private static final String[] ADMIN_USER_ATTRIBUTES = {"ui.disableCameras", "ui.enableDashboard"};
 
+    /**
+     * Prefix of the user attributes that enable paid business modules (Control Flota).
+     */
+    private static final String MODULE_PREFIX = "modulo.";
+
     public void checkUserUpdate(long userId, User before, User after) throws StorageException, SecurityException {
         if (before.getAdministrator() != after.getAdministrator()
                 || before.getDeviceLimit() != after.getDeviceLimit()
@@ -218,6 +225,15 @@ public class PermissionsService {
         }
         for (String key : ADMIN_USER_ATTRIBUTES) {
             if (before.getBoolean(key) != after.getBoolean(key)) {
+                checkAdmin(userId);
+            }
+        }
+        // paid business modules (Control Flota) are enabled per client only by an administrator
+        Set<String> keys = new HashSet<>(before.getAttributes().keySet());
+        keys.addAll(after.getAttributes().keySet());
+        for (String key : keys) {
+            if (key.startsWith(MODULE_PREFIX)
+                    && !Objects.equals(before.getAttributes().get(key), after.getAttributes().get(key))) {
                 checkAdmin(userId);
             }
         }

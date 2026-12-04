@@ -24,6 +24,7 @@ import { useTranslation } from './LocalizationProvider';
 import { useRestriction } from '../util/permissions';
 import { nativePostMessage } from './NativeInterface';
 import { brand } from '../../builder/style';
+import { useOperacion } from '../util/roadsafeModules';
 
 // Barra inferior del movil en azul noche, con la opcion activa en turquesa (9,7:1).
 const navSx = {
@@ -41,6 +42,7 @@ const BottomMenu = () => {
 
   const readonly = useRestriction('readonly');
   const features = useFeatures();
+  const operacion = useOperacion();
   const disableReports = useRestriction('disableReports');
   const devices = useSelector((state) => state.devices.items);
   const user = useSelector((state) => state.session.user);
@@ -194,6 +196,11 @@ const BottomMenu = () => {
         <MenuItem onClick={handleAccount}>
           <Typography color="textPrimary">{t('settingsUser')}</Typography>
         </MenuItem>
+        {operacion && (
+          <MenuItem component="a" href={operacion}>
+            <Typography color="textPrimary">{t('operacionTitle')}</Typography>
+          </MenuItem>
+        )}
         <MenuItem onClick={handleLogout}>
           <Typography color="error">{t('loginLogout')}</Typography>
         </MenuItem>

@@ -9,7 +9,9 @@ import BarChartIcon from '@mui/icons-material/BarChart';
 import DashboardIcon from '@mui/icons-material/Dashboard';
 import VideocamIcon from '@mui/icons-material/Videocam';
 import SettingsIcon from '@mui/icons-material/Settings';
+import BusinessCenterIcon from '@mui/icons-material/BusinessCenter';
 import useFeatures from '../common/util/useFeatures';
+import { useOperacion } from '../common/util/roadsafeModules';
 import { useTranslation } from '../common/components/LocalizationProvider';
 import { brand, brandGradient } from '../builder/style';
 import logoHorizontal from '../resources/images/roadsafe-horizontal-oscuro.svg';
@@ -92,6 +94,7 @@ const MainSidebar = () => {
   const server = useSelector((state) => state.session.server);
   const socket = useSelector((state) => state.session.socket);
   const features = useFeatures();
+  const operacion = useOperacion();
   const devices = useSelector((state) => state.devices.items);
   const selectedId = useSelector((state) => state.devices.selectedId);
 
@@ -190,6 +193,15 @@ const MainSidebar = () => {
               <ListItemText primary={item.title} />
             </ListItemButton>
           ))}
+        {operacion && (
+          // Modulos de empresa (Control Flota) en el mismo dominio: entra con esta sesion
+          <ListItemButton component="a" href={operacion}>
+            <ListItemIcon>
+              <BusinessCenterIcon />
+            </ListItemIcon>
+            <ListItemText primary={t('operacionTitle')} />
+          </ListItemButton>
+        )}
       </List>
       <div className={classes.status}>
         <Typography variant="body2" sx={{ color: '#fff', fontWeight: 600 }}>

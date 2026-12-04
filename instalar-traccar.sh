@@ -58,7 +58,7 @@ fi
 sudo rm -rf /opt/traccar/web/* && sudo cp -r "$WEBBUILD"/* /opt/traccar/web/
 # permisos: el programa y la web son de root; Traccar solo escribe en data, logs, media
 # y templates/custom (textos de notificación propios de cada usuario).
-# traccar.xml lleva la clave de MySQL: lo lee solo el usuario traccar.
+# traccar.xml lleva la clave de la base de datos: lo lee solo el usuario traccar.
 sudo mkdir -p /opt/traccar/templates/custom
 sudo chown -R root:root /opt/traccar
 sudo chown -R traccar:traccar /opt/traccar/data /opt/traccar/logs /opt/traccar/media /opt/traccar/templates/custom
@@ -66,7 +66,7 @@ sudo chown root:traccar /opt/traccar/conf/traccar.xml && sudo chmod 640 /opt/tra
 sudo tee /etc/systemd/system/traccar.service >/dev/null <<'UNIT'
 [Unit]
 Description=Traccar
-After=network.target mysql.service mariadb.service
+After=network.target postgresql.service mysql.service mariadb.service
 [Service]
 User=traccar
 Group=traccar

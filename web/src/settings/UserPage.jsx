@@ -29,6 +29,7 @@ import CloseIcon from '@mui/icons-material/Close';
 import { useDispatch, useSelector } from 'react-redux';
 import EditItemView from './components/EditItemView';
 import EditAttributesAccordion from './components/EditAttributesAccordion';
+import { ROADSAFE_MODULES, MODULE_COMPANY, MODULE_ACCOUNT } from '../common/util/roadsafeModules';
 import { useTranslation } from '../common/components/LocalizationProvider';
 import useUserAttributes from '../common/attributes/useUserAttributes';
 import { sessionActions } from '../store';
@@ -539,6 +540,61 @@ const UserPage = () => {
               </FormGroup>
             </AccordionDetails>
           </Accordion>
+          {admin && (
+            <Accordion>
+              <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                <Typography variant="subtitle1">{t('roadsafeModules')}</Typography>
+              </AccordionSummary>
+              <AccordionDetails className={classes.details}>
+                <Typography variant="body2" color="textSecondary">
+                  {t('roadsafeModulesHelp')}
+                </Typography>
+                <FormGroup>
+                  {ROADSAFE_MODULES.map((module) => (
+                    <FormControlLabel
+                      key={module.key}
+                      control={
+                        <Checkbox
+                          checked={
+                            item.attributes?.[module.key] === true ||
+                            item.attributes?.[module.key] === 'true'
+                          }
+                          onChange={(e) => {
+                            const attributes = { ...item.attributes };
+                            if (e.target.checked) attributes[module.key] = true;
+                            else delete attributes[module.key];
+                            setItem({ ...item, attributes });
+                          }}
+                        />
+                      }
+                      label={t(module.label)}
+                    />
+                  ))}
+                </FormGroup>
+                {[
+                  { key: MODULE_COMPANY, label: 'moduleCompanyName' },
+                  {
+                    key: MODULE_ACCOUNT,
+                    label: 'moduleLinkAccount',
+                    help: 'moduleLinkAccountHelp',
+                  },
+                ].map((field) => (
+                  <TextField
+                    key={field.key}
+                    value={item.attributes?.[field.key] || ''}
+                    onChange={(e) => {
+                      const attributes = { ...item.attributes };
+                      if (e.target.value) attributes[field.key] = e.target.value;
+                      else delete attributes[field.key];
+                      setItem({ ...item, attributes });
+                    }}
+                    label={t(field.label)}
+                    helperText={field.help ? t(field.help) : undefined}
+                  />
+                ))}
+              </AccordionDetails>
+            </Accordion>
+          )}
           <EditAttributesAccordion
             attribute={attribute}
             attributes={item.attributes}
