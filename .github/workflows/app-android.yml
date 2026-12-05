@@ -163,7 +163,7 @@ jobs:
           script: |
             adb reverse tcp:8082 tcp:8082
             adb install -r movil/android/app/build/outputs/apk/debug/app-debug.apk
-            cd movil/prueba && npm init -y > /dev/null && npm i --no-audit --no-fund playwright@1 > /dev/null && node reabrir-app.mjs
+            cd movil/prueba && npm init -y > /dev/null && npm i --no-audit --no-fund playwright@1 > /dev/null && (node reabrir-app.mjs || (adb logcat -d | grep -iE 'AndroidRuntime|Capacitor|chromium|cl.roadsafe|FATAL' | tail -200; exit 1))
       - name: Registro de Traccar
         if: always()
         run: tail -40 "$RUNNER_TEMP/traccar/traccar.log" || true
