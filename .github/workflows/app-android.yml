@@ -80,9 +80,14 @@ jobs:
           if-no-files-found: error
 
   prueba:
-    name: Probar la app en un emulador (entrar, cerrar y volver a abrir)
+    name: Probar la app (${{ matrix.web }}) en un emulador (entrar, cerrar y volver a abrir)
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        # "este-cambio" = la web de este PR; "main" = la web publicada hoy (para comparar).
+        web: [este-cambio, main]
     env:
       PRUEBA_EMAIL: prueba@roadsafe.test
     steps:
@@ -100,6 +105,9 @@ jobs:
       - name: Compilar servidor Traccar
         working-directory: server
         run: ./gradlew assemble --no-daemon -x test
+      - name: Usar la web de main
+        if: matrix.web == 'main'
+        run: git fetch -q --depth 1 origin main && git checkout FETCH_HEAD -- web
       - name: Compilar web
         working-directory: web
         run: npm ci --no-audit --no-fund && npm run build
@@ -135,7 +143,7 @@ jobs:
         working-directory: movil
         run: |
           npm ci --no-audit --no-fund
-          node -e "const f='capacitor.config.json';const c=JSON.parse(require('fs').readFileSync(f));c.server.url='http://10.0.2.2:8082';c.server.cleartext=true;require('fs').writeFileSync(f,JSON.stringify(c,null,2))"
+          node -e "const f='capacitor.config.json';const c=JSON.parse(require('fs').readFileSync(f));c.server.url='http://127.0.0.1:8082';c.server.cleartext=true;require('fs').writeFileSync(f,JSON.stringify(c,null,2))"
           npx cap sync android
           cd android && ./gradlew assembleDebug --no-daemon
       - name: Activar KVM
@@ -152,6 +160,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: |
+            adb reverse tcp:8082 tcp:8082
             adb install -r movil/android/app/build/outputs/apk/debug/app-debug.apk
             cd movil/prueba && npm init -y > /dev/null && npm i --no-audit --no-fund playwright@1 > /dev/null && node reabrir-app.mjs
       - name: Registro de Traccar
@@ -160,6 +169,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: capturas-prueba-app
+          name: capturas-prueba-app-${{ matrix.web }}
           path: movil/prueba/captura-*.png
           if-no-files-found: ignore
