@@ -13,9 +13,18 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const [device] = await android.devices();
 if (!device) throw new Error('No hay emulador');
 
-const open = async (label) => {
+const open = async (label, retry = true) => {
   await device.shell(`am start -W -n ${PKG}/.MainActivity`);
-  const webview = await device.webView({ pkg: PKG }, { timeout: 60000 });
+  let webview;
+  try {
+    webview = await device.webView({ pkg: PKG }, { timeout: 60000 });
+  } catch (error) {
+    // A veces el emulador no avisa la primera vez: se reintenta una vez.
+    if (!retry) throw error;
+    console.log(`[${label}] sin webview, reintento`);
+    await device.shell(`am force-stop ${PKG}`);
+    return open(label, false);
+  }
   const page = await webview.page();
   page.on('console', (msg) => console.log(`[${label} consola ${msg.type()}] ${msg.text()}`));
   page.on('pageerror', (error) => console.log(`[${label} error] ${error.message}`));
