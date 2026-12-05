@@ -28,6 +28,10 @@ const open = async (label, retry = true) => {
   const page = await webview.page();
   page.on('console', (msg) => console.log(`[${label} consola ${msg.type()}] ${msg.text()}`));
   page.on('pageerror', (error) => console.log(`[${label} error] ${error.message}`));
+  page.on('close', () => console.log(`[${label}] la página se cerró`));
+  page.on('framenavigated', (frame) => {
+    if (frame === page.mainFrame()) console.log(`[${label}] navegó a ${frame.url()}`);
+  });
   return page;
 };
 
@@ -64,7 +68,14 @@ for (const round of [3, 4]) {
   await sleep(2000);
   page = await open(`${round}-reabrir`);
   await sleep(15000);
-  const state = await report(page, `${round}-reabierta`);
+  let state = await report(page, `${round}-reabierta`);
+  if (state.error) {
+    // Si el emulador cambió la webview (por ejemplo tras pedir permisos), se vuelve a tomar.
+    const webview = await device.webView({ pkg: PKG }, { timeout: 30000 });
+    page = await webview.page();
+    await sleep(5000);
+    state = await report(page, `${round}-reabierta-otra-vez`);
+  }
   const ok = !state.error && state.root > 0 && state.text.length > 20 && !state.url.endsWith('/login');
   console.log(`=== Vuelta ${round}: ${ok ? 'BIEN' : 'MAL'}`);
   if (!ok) failures += 1;
