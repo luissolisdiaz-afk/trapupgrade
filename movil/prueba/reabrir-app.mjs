@@ -44,7 +44,7 @@ await page.waitForSelector('input[name=email]', { timeout: 60000 });
 await report(page, '1-login');
 await page.fill('input[name=email]', EMAIL);
 await page.fill('input[name=password]', PASSWORD);
-await page.click('button[type=submit]');
+await page.press('input[name=password]', 'Enter');
 await page.waitForFunction(() => !window.location.pathname.endsWith('/login'), null, { timeout: 30000 });
 await sleep(8000);
 const first = await report(page, '2-dentro');
