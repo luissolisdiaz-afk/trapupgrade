@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+  xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.4.xsd"
+  logicalFilePath="changelog-roadsafe-1.0">
+
+  <!-- Roadsafe: operacion de empresa (Control Flota dentro de Traccar). Tablas tc_rs_*. -->
+
+  <changeSet author="roadsafe" id="changelog-roadsafe-1.0-maintenances">
+
+    <createTable tableName="tc_rs_maintenances">
+      <column autoIncrement="true" name="id" type="BIGINT">
+        <constraints primaryKey="true" />
+      </column>
+      <column name="deviceid" type="INT">
+        <constraints nullable="false" />
+      </column>
+      <column name="status" type="VARCHAR(16)">
+        <constraints nullable="false" />
+      </column>
+      <column name="kind" type="VARCHAR(16)">
+        <constraints nullable="false" />
+      </column>
+      <column name="reason" type="VARCHAR(500)" />
+      <column name="description" type="VARCHAR(4000)" />
+      <column name="workshop" type="VARCHAR(160)" />
+      <column name="senton" type="TIMESTAMP">
+        <constraints nullable="false" />
+      </column>
+      <column name="returnedon" type="TIMESTAMP" />
+      <column name="odometer" type="DOUBLE" />
+      <column name="cost" type="DOUBLE" />
+      <column name="currency" type="VARCHAR(3)" />
+      <column name="createdby" type="INT" />
+      <column name="completedby" type="INT" />
+      <column name="completedat" type="TIMESTAMP" />
+      <column name="created" type="TIMESTAMP" />
+      <column name="attributes" type="VARCHAR(4000)">
+        <constraints nullable="false" />
+      </column>
+    </createTable>
+
+    <addForeignKeyConstraint baseTableName="tc_rs_maintenances" baseColumnNames="deviceid" constraintName="fk_rs_maintenances_deviceid" onDelete="CASCADE" referencedColumnNames="id" referencedTableName="tc_devices" />
+    <createIndex tableName="tc_rs_maintenances" indexName="idx_rs_maintenances_device">
+      <column name="deviceid" />
+      <column name="senton" />
+    </createIndex>
+
+  </changeSet>
+
+</databaseChangeLog>

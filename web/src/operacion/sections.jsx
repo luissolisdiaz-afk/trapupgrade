@@ -14,7 +14,7 @@ export const OPERACION_SECTIONS = [
     key: 'mantenciones',
     title: 'moduleMaintenance',
     icon: <BuildIcon />,
-    path: null,
+    path: '/empresa/mantenciones',
     visible: (profile) => hasModule(profile, 'mantenciones') && isManagement(profile),
   },
   {

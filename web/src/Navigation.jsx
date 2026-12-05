@@ -53,6 +53,7 @@ const NotificationTemplatesPage = lazy(() => import('./settings/NotificationTemp
 const DashboardPage = lazy(() => import('./dashboard/DashboardPage'));
 const OperacionHomePage = lazy(() => import('./operacion/OperacionHomePage'));
 const TeamPage = lazy(() => import('./operacion/TeamPage'));
+const WorkshopPage = lazy(() => import('./operacion/WorkshopPage'));
 const GeofencesPage = lazy(() => import('./other/GeofencesPage'));
 const PointPage = lazy(() => import('./settings/PointPage'));
 const GeofencePage = lazy(() => import('./settings/GeofencePage'));
@@ -209,6 +210,7 @@ const Navigation = () => {
           <Route path="empresa">
             <Route index element={<OperacionHomePage />} />
             <Route path="equipo" element={<TeamPage />} />
+            <Route path="mantenciones" element={<WorkshopPage />} />
           </Route>
           <Route path="settings">
             <Route path=":type/:id/share" element={<SharePage />} />
