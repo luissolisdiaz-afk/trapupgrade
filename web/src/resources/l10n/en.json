@@ -1037,5 +1037,22 @@
     "legalCancelReason": "Reason (optional)",
     "legalCancelButton": "Request cancellation",
     "legalCancelRequest": "Cancellation request",
-    "legalCancelDone": "We received your cancellation request"
+    "legalCancelDone": "We received your cancellation request",
+    "serverFirebaseApiKey": "Firebase: apiKey (web)",
+    "serverFirebaseProjectId": "Firebase: projectId",
+    "serverFirebaseSenderId": "Firebase: messagingSenderId",
+    "serverFirebaseAppId": "Firebase: appId (web)",
+    "serverFirebaseVapidKey": "Firebase: Web Push key (VAPID)",
+    "pushTitle": "Alerts on this device",
+    "pushInstallIos": "To get alerts on iPhone, install Roadsafe: tap Share, then \"Add to Home Screen\". Then open it from the icon.",
+    "pushInstallAndroid": "Install the Roadsafe Android app to get alerts on your phone.",
+    "pushEnableQuestion": "Do you want to get your vehicles' alerts on this device?",
+    "pushEnable": "Enable alerts",
+    "pushRefresh": "Register again",
+    "pushActive": "Alerts are enabled on this device.",
+    "pushDenied": "Alerts are blocked. Allow them in your browser or phone settings.",
+    "pushUnsupported": "This browser does not support alerts.",
+    "pushNotConfigured": "Phone alerts are not configured on the server yet.",
+    "pushFailed": "Could not enable alerts. Please try again.",
+    "pushDownloadApp": "Download Android app"
 }

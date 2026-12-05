@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Roadsafe - Sin conexión</title>
+    <style>
+      html, body { height: 100%; margin: 0; }
+      body {
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+        padding: 24px; box-sizing: border-box; text-align: center;
+        background: #1A1E24; color: #ffffff; font-family: system-ui, sans-serif;
+      }
+      h1 { font-size: 20px; margin: 0; }
+      p { margin: 0; color: #c9d1d9; max-width: 320px; line-height: 1.4; }
+      button {
+        margin-top: 8px; padding: 12px 28px; border: 0; border-radius: 8px;
+        background: #77D4D2; color: #1A1E24; font-size: 16px; font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Sin conexión</h1>
+    <p>No pudimos conectar con Roadsafe. Revisa tu internet o datos móviles e inténtalo de nuevo.</p>
+    <button type="button" onclick="window.location.replace('https://gps.roadsafe.cl')">Reintentar</button>
+  </body>
+</html>

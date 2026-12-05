@@ -26,13 +26,22 @@ export default defineConfig(() => ({
       injectRegister: false,
       includeAssets: ['favicon.ico', 'favicon.svg', 'apple-touch-icon-180x180.png'],
       workbox: {
-        navigateFallbackDenylist: [/\/api(\/|$)/],
+        // Avisos push de Firebase (web instalada en iPhone/Android/PC).
+        importScripts: ['push-sw.js'],
+        navigateFallbackDenylist: [/\/api(\/|$)/, /\/descargas\//, /\/legal\//],
         globPatterns: ['**/*.{js,css,html,ttf,woff,woff2,mp3}'],
       },
       manifest: {
         short_name: '${title}',
         name: '${description}',
         theme_color: '${colorPrimary}',
+        background_color: '#1A1E24',
+        id: './',
+        start_url: './',
+        scope: './',
+        display: 'standalone',
+        orientation: 'any',
+        lang: 'es',
         icons: [
           {
             src: 'pwa-64x64.png',

@@ -1037,5 +1037,22 @@
     "legalCancelReason": "Motivo (opcional)",
     "legalCancelButton": "Solicitar baja",
     "legalCancelRequest": "Solicitud de baja",
-    "legalCancelDone": "Recibimos tu solicitud de baja"
+    "legalCancelDone": "Recibimos tu solicitud de baja",
+    "serverFirebaseApiKey": "Firebase: apiKey (web)",
+    "serverFirebaseProjectId": "Firebase: projectId",
+    "serverFirebaseSenderId": "Firebase: messagingSenderId",
+    "serverFirebaseAppId": "Firebase: appId (web)",
+    "serverFirebaseVapidKey": "Firebase: clave Web Push (VAPID)",
+    "pushTitle": "Avisos en este equipo",
+    "pushInstallIos": "Para recibir avisos en el iPhone, instala Roadsafe: toca Compartir y luego \"Agregar a inicio\". Después ábrela desde el icono.",
+    "pushInstallAndroid": "Instala la app Roadsafe para Android y recibe los avisos en tu celular.",
+    "pushEnableQuestion": "¿Quieres recibir los avisos de tus vehículos en este equipo?",
+    "pushEnable": "Activar avisos",
+    "pushRefresh": "Volver a registrar",
+    "pushActive": "Los avisos están activados en este equipo.",
+    "pushDenied": "Los avisos están bloqueados. Actívalos en los ajustes del navegador o del teléfono.",
+    "pushUnsupported": "Este navegador no permite avisos.",
+    "pushNotConfigured": "Los avisos al celular aún no están configurados en el servidor.",
+    "pushFailed": "No se pudo activar. Inténtalo de nuevo.",
+    "pushDownloadApp": "Descargar app Android"
 }

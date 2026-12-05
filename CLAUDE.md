@@ -36,13 +36,15 @@ Checkstyle prohíbe imports sin usar. Instalación necesita `schema/` y `templat
 - Pulido para celular (dic 2026): `viewport-fit=cover` + márgenes seguros (`.root` en `web/public/styles.css`, `theme.dimensions.safeBottom` en barra inferior y tarjetas), `theme-color` según modo claro/oscuro (lo ajusta `AppThemeProvider`), sin destello al tocar ni rebote de página, campos a 16 px en pantallas táctiles, `100dvh` en la hoja del particular, deslizar para cortar motor con `transform`. Tarjeta del vehículo: nombre en 2 líneas y estado junto a la patente.
 - Actualizado a Traccar 6.18.0 (dic 2026). El puerto por defecto de adjuntos de dashcam (`jt808attachment`) pasó de 5269 a 5270, porque 6.18 usa 5269 para el protocolo Accent.
 
+- App Android propia (Capacitor, `movil/`, paquete `cl.roadsafe.app`, la arma GitHub Actions "App Android"), web instalable en iPhone y avisos push con Firebase propio (dic 2026). Guía: `docs/app-movil.md`. APK descargable en `web/public/descargas/roadsafe.apk`. Llave de firma solo en secretos de GitHub y PC de Luis.
+
 ## Pendiente / ideas
 - Probar todo con equipos reales (GPS GT06/VL110C, dashcam JT808/JT1078 de ULV: puertos 5058 JT808, 5059 video, 5060 adjuntos; `web.url` debe apuntar al dominio del servidor).
 - Decidir el 0xE1 de 1 byte del protocolo ULV (aceleración/frenada/giro brusco) frente a batería en `Jt808ProtocolDecoder`.
 - Notas de conducción 0,0 a 5,0 por conductor (frenadas/aceleraciones/giros/exceso por 100 km) e identificación con RFID/iButton.
 - Traducir los 273 textos faltantes a los otros 59 idiomas (empezar por pt, fr, de, it, ru, zh, ja, ar, tr, hi).
 - Overpass propio para límites de velocidad (VPS aparte, nunca en el de producción); push con `notificator.traccar.key` (traccar.org) o Firebase para app propia.
-- App móvil propia (Android primero, iOS después); por ahora Traccar Manager carga la web.
+- App en Play Store (`bundleRelease`) e iPhone en App Store (por ahora web instalable).
 - Revisión de seguridad (nginx: cabeceras y límite de peticiones; `registration` apagado; MySQL solo en localhost).
 
 ## Reglas

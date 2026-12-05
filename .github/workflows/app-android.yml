@@ -1,0 +1,166 @@
+# App Android de Roadsafe (carpeta movil/, Capacitor).
+# Arma la APK en cada cambio de movil/ y a mano desde la pestaña "Actions" (botón "Run workflow").
+# La APK queda para descargar en la ejecución, sección "Artifacts" -> "roadsafe-apk".
+#
+# Secretos del repositorio (Settings -> Secrets and variables -> Actions), todos opcionales:
+#   GOOGLE_SERVICES_JSON       contenido de google-services.json de Firebase (sin él no llegan avisos push)
+#   ANDROID_KEYSTORE_BASE64    llave de firma en base64 (sin ella sale una APK de prueba "debug")
+#   ANDROID_KEYSTORE_PASSWORD  contraseña de esa llave
+name: App Android
+
+on:
+  push:
+    branches: [main]
+    paths: ['movil/**', '.github/workflows/app-android.yml']
+  pull_request:
+    paths: ['movil/**', '.github/workflows/app-android.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: Armar APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: movil
+    env:
+      GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      VERSION_CODE: ${{ github.run_number }}
+      VERSION_NAME: 1.0.${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: movil/package-lock.json
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci --no-audit --no-fund
+      - run: npx cap sync android
+      - name: Firebase (google-services.json)
+        if: env.GOOGLE_SERVICES_JSON != ''
+        run: printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+      - name: Llave de firma
+        if: env.ANDROID_KEYSTORE_BASE64 != ''
+        run: |
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/roadsafe.jks"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/roadsafe.jks" >> "$GITHUB_ENV"
+      - name: Armar APK
+        working-directory: movil/android
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_PATH" ]; then
+            ./gradlew assembleRelease --no-daemon
+            cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/roadsafe.apk"
+          else
+            echo "::warning::Sin llave de firma: se arma una APK de prueba (debug)."
+            ./gradlew assembleDebug --no-daemon
+            cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/roadsafe.apk"
+          fi
+          if [ -z "$GOOGLE_SERVICES_JSON" ]; then
+            echo "::warning::Sin GOOGLE_SERVICES_JSON: la app funciona pero no recibe avisos push."
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: roadsafe-apk
+          path: ${{ runner.temp }}/roadsafe.apk
+          if-no-files-found: error
+
+  prueba:
+    name: Probar la app en un emulador (entrar, cerrar y volver a abrir)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      PRUEBA_EMAIL: prueba@roadsafe.test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Contraseña de prueba (solo para este emulador)
+        run: echo "PRUEBA_PASSWORD=$(openssl rand -hex 12)" >> "$GITHUB_ENV"
+      - name: Compilar servidor Traccar
+        working-directory: server
+        run: ./gradlew assemble --no-daemon -x test
+      - name: Compilar web
+        working-directory: web
+        run: npm ci --no-audit --no-fund && npm run build
+      - name: Levantar Traccar de prueba con la web de este cambio
+        run: |
+          mkdir -p "$RUNNER_TEMP/traccar"
+          cd "$RUNNER_TEMP/traccar"
+          cp -r "$GITHUB_WORKSPACE/server/target/tracker-server.jar" "$GITHUB_WORKSPACE/server/target/lib" \
+            "$GITHUB_WORKSPACE/server/schema" "$GITHUB_WORKSPACE/server/templates" .
+          cp -r "$GITHUB_WORKSPACE/web/build" web
+          cat > traccar.xml <<'XML'
+          <?xml version='1.0' encoding='UTF-8'?>
+          <!DOCTYPE properties SYSTEM 'http://java.sun.com/dtd/properties.dtd'>
+          <properties>
+              <entry key='web.path'>./web</entry>
+              <entry key='protocols.enable'>osmand</entry>
+              <entry key='logger.console'>true</entry>
+              <entry key='database.driver'>org.h2.Driver</entry>
+              <entry key='database.url'>jdbc:h2:./data/database</entry>
+              <entry key='database.user'>sa</entry>
+              <entry key='database.password' />
+          </properties>
+          XML
+          sed -i 's/^          //' traccar.xml
+          nohup java -jar tracker-server.jar traccar.xml > traccar.log 2>&1 &
+          for i in $(seq 1 90); do curl -sf http://localhost:8082/api/server > /dev/null && break; sleep 2; done
+          curl -sf http://localhost:8082/api/server > /dev/null || { tail -50 traccar.log; exit 1; }
+          curl -sf -H 'Content-Type: application/json' -d "{\"name\":\"Prueba\",\"email\":\"$PRUEBA_EMAIL\",\"password\":\"$PRUEBA_PASSWORD\"}" http://localhost:8082/api/users > /dev/null
+          curl -sf -u "$PRUEBA_EMAIL:$PRUEBA_PASSWORD" -H 'Content-Type: application/json' -d '{"name":"Camioneta de prueba","uniqueId":"123456"}' http://localhost:8082/api/devices > /dev/null
+          curl -sf "http://localhost:8082/?id=123456&lat=-33.45&lon=-70.66&speed=0" -o /dev/null || curl -sf "http://localhost:5055/?id=123456&lat=-33.45&lon=-70.66&speed=0" -o /dev/null || true
+          echo "Traccar listo"
+      - name: Armar APK de prueba apuntando al Traccar de prueba
+        working-directory: movil
+        run: |
+          npm ci --no-audit --no-fund
+          node -e "const f='capacitor.config.json';const c=JSON.parse(require('fs').readFileSync(f));c.server.url='http://127.0.0.1:8082';c.server.cleartext=true;require('fs').writeFileSync(f,JSON.stringify(c,null,2))"
+          npx cap sync android
+          cd android && ./gradlew assembleDebug --no-daemon
+      - name: Activar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Probar en emulador Android 14
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: |
+            adb reverse tcp:8082 tcp:8082
+            adb install -r movil/android/app/build/outputs/apk/debug/app-debug.apk
+            cd movil/prueba && npm init -y > /dev/null && npm i --no-audit --no-fund playwright@1 > /dev/null && (node reabrir-app.mjs || (adb logcat -d | grep -iE 'AndroidRuntime|Capacitor|chromium|cl.roadsafe|FATAL' | tail -200; exit 1))
+      - name: Registro de Traccar
+        if: always()
+        run: tail -40 "$RUNNER_TEMP/traccar/traccar.log" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas-prueba-app
+          path: movil/prueba/captura-*.png
+          if-no-files-found: ignore

@@ -1,0 +1,17 @@
+{
+  "appId": "cl.roadsafe.app",
+  "appName": "Roadsafe",
+  "webDir": "www",
+  "server": {
+    "url": "https://gps.roadsafe.cl",
+    "errorPath": "sin-conexion.html"
+  },
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "PushNotifications": {
+      "presentationOptions": ["badge", "sound", "alert"]
+    }
+  }
+}
