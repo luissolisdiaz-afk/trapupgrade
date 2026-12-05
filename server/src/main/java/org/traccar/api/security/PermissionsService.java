@@ -30,6 +30,7 @@ import org.traccar.model.Schedulable;
 import org.traccar.model.Server;
 import org.traccar.model.User;
 import org.traccar.model.UserRestrictions;
+import org.traccar.roadsafe.RoadsafeRoles;
 import org.traccar.storage.Storage;
 import org.traccar.storage.StorageException;
 import org.traccar.storage.query.Columns;
@@ -187,11 +188,6 @@ public class PermissionsService {
      */
     private static final String[] ADMIN_USER_ATTRIBUTES = {"ui.disableCameras", "ui.enableDashboard"};
 
-    /**
-     * Prefix of the user attributes that enable paid business modules (Control Flota).
-     */
-    private static final String MODULE_PREFIX = "modulo.";
-
     public void checkUserUpdate(long userId, User before, User after) throws StorageException, SecurityException {
         if (before.getAdministrator() != after.getAdministrator()
                 || before.getDeviceLimit() != after.getDeviceLimit()
@@ -232,9 +228,24 @@ public class PermissionsService {
         Set<String> keys = new HashSet<>(before.getAttributes().keySet());
         keys.addAll(after.getAttributes().keySet());
         for (String key : keys) {
-            if (key.startsWith(MODULE_PREFIX)
+            if (key.startsWith(RoadsafeRoles.MODULE_PREFIX)
                     && !Objects.equals(before.getAttributes().get(key), after.getAttributes().get(key))) {
                 checkAdmin(userId);
+            }
+        }
+        // team roles (supervisor, driver) are given by the manager of the user, never by the user itself
+        Object beforeRole = before.getAttributes().get(RoadsafeRoles.ROLE_KEY);
+        Object afterRole = after.getAttributes().get(RoadsafeRoles.ROLE_KEY);
+        if (!Objects.equals(beforeRole, afterRole)) {
+            if (afterRole != null && !RoadsafeRoles.isTeamRole(afterRole)) {
+                throw new SecurityException("Invalid role");
+            }
+            if (userId == after.getId()) {
+                checkAdmin(userId);
+            } else if (after.getId() > 0) {
+                checkUser(userId, after.getId());
+            } else {
+                checkManager(userId);
             }
         }
         // notifications (WhatsApp, SMS) go to this number from the company account, so users can not point their

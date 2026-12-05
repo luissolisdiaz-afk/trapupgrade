@@ -194,8 +194,12 @@ const MainSidebar = () => {
             </ListItemButton>
           ))}
         {operacion && (
-          // Modulos de empresa (Control Flota) en el mismo dominio: entra con esta sesion
-          <ListItemButton component="a" href={operacion}>
+          // Modulos de empresa (Control Flota dentro de Traccar)
+          <ListItemButton
+            selected={location.pathname.startsWith(operacion)}
+            aria-current={location.pathname.startsWith(operacion) ? 'page' : undefined}
+            onClick={() => navigate(operacion)}
+          >
             <ListItemIcon>
               <BusinessCenterIcon />
             </ListItemIcon>

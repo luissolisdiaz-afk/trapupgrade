@@ -29,7 +29,12 @@ import CloseIcon from '@mui/icons-material/Close';
 import { useDispatch, useSelector } from 'react-redux';
 import EditItemView from './components/EditItemView';
 import EditAttributesAccordion from './components/EditAttributesAccordion';
-import { ROADSAFE_MODULES, MODULE_COMPANY, MODULE_ACCOUNT } from '../common/util/roadsafeModules';
+import {
+  ROADSAFE_MODULES,
+  MODULE_COMPANY,
+  ROLE_KEY,
+  TEAM_ROLES,
+} from '../common/util/roadsafeModules';
 import { useTranslation } from '../common/components/LocalizationProvider';
 import useUserAttributes from '../common/attributes/useUserAttributes';
 import { sessionActions } from '../store';
@@ -107,6 +112,8 @@ const UserPage = () => {
 
   const [searchParams, setSearchParams] = useSearchParams();
   const attribute = searchParams.get('attribute');
+  // Equipo de la empresa: /settings/user?rol=conductor deja el rol elegido al crear
+  const presetRole = TEAM_ROLES.includes(searchParams.get('rol')) ? searchParams.get('rol') : null;
 
   useEffect(() => {
     if (item && attribute) {
@@ -138,7 +145,10 @@ const UserPage = () => {
       endpoint="users"
       item={item}
       setItem={setItem}
-      defaultItem={admin ? { deviceLimit: -1 } : {}}
+      defaultItem={{
+        ...(admin ? { deviceLimit: -1 } : {}),
+        ...(presetRole ? { attributes: { [ROLE_KEY]: presetRole } } : {}),
+      }}
       validate={validate}
       onItemSaved={onItemSaved}
       menu={<SettingsMenu />}
@@ -571,27 +581,45 @@ const UserPage = () => {
                     />
                   ))}
                 </FormGroup>
-                {[
-                  { key: MODULE_COMPANY, label: 'moduleCompanyName' },
-                  {
-                    key: MODULE_ACCOUNT,
-                    label: 'moduleLinkAccount',
-                    help: 'moduleLinkAccountHelp',
-                  },
-                ].map((field) => (
-                  <TextField
-                    key={field.key}
-                    value={item.attributes?.[field.key] || ''}
+                <TextField
+                  value={item.attributes?.[MODULE_COMPANY] || ''}
+                  onChange={(e) => {
+                    const attributes = { ...item.attributes };
+                    if (e.target.value) attributes[MODULE_COMPANY] = e.target.value;
+                    else delete attributes[MODULE_COMPANY];
+                    setItem({ ...item, attributes });
+                  }}
+                  label={t('moduleCompanyName')}
+                />
+              </AccordionDetails>
+            </Accordion>
+          )}
+          {manager && item.id !== currentUser.id && (
+            <Accordion defaultExpanded={Boolean(item.attributes?.[ROLE_KEY])}>
+              <AccordionSummary expandIcon={<ExpandMoreIcon />}>
+                <Typography variant="subtitle1">{t('teamRole')}</Typography>
+              </AccordionSummary>
+              <AccordionDetails className={classes.details}>
+                <FormControl>
+                  <InputLabel>{t('teamRole')}</InputLabel>
+                  <Select
+                    label={t('teamRole')}
+                    value={item.attributes?.[ROLE_KEY] || ''}
                     onChange={(e) => {
                       const attributes = { ...item.attributes };
-                      if (e.target.value) attributes[field.key] = e.target.value;
-                      else delete attributes[field.key];
+                      if (e.target.value) attributes[ROLE_KEY] = e.target.value;
+                      else delete attributes[ROLE_KEY];
                       setItem({ ...item, attributes });
                     }}
-                    label={t(field.label)}
-                    helperText={field.help ? t(field.help) : undefined}
-                  />
-                ))}
+                  >
+                    <MenuItem value="">{t('teamRoleNone')}</MenuItem>
+                    <MenuItem value="supervisor">{t('teamRoleSupervisor')}</MenuItem>
+                    <MenuItem value="conductor">{t('teamRoleDriver')}</MenuItem>
+                  </Select>
+                </FormControl>
+                <Typography variant="body2" color="textSecondary">
+                  {t('teamRoleHelp')}
+                </Typography>
               </AccordionDetails>
             </Accordion>
           )}

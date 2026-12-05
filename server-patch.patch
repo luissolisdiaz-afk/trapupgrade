@@ -1082,6 +1082,57 @@ index 0000000..ebe7807
 +    }
 +
 +}
+diff --git a/src/main/java/org/traccar/api/resource/RoadsafeResource.java b/src/main/java/org/traccar/api/resource/RoadsafeResource.java
+new file mode 100644
+index 0000000..56e6c56
+--- /dev/null
++++ b/src/main/java/org/traccar/api/resource/RoadsafeResource.java
+@@ -0,0 +1,45 @@
++/*
++ * Copyright 2026 Roadsafe
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.traccar.api.resource;
++
++import org.traccar.api.BaseResource;
++import org.traccar.roadsafe.RoadsafeProfile;
++import org.traccar.roadsafe.RoadsafeService;
++import org.traccar.storage.StorageException;
++
++import jakarta.inject.Inject;
++import jakarta.ws.rs.Consumes;
++import jakarta.ws.rs.GET;
++import jakarta.ws.rs.Path;
++import jakarta.ws.rs.Produces;
++import jakarta.ws.rs.core.MediaType;
++
++/** Operación de empresa (Control Flota dentro de Traccar): rol y módulos del usuario actual. */
++@Path("roadsafe")
++@Produces(MediaType.APPLICATION_JSON)
++@Consumes(MediaType.APPLICATION_JSON)
++public class RoadsafeResource extends BaseResource {
++
++    @Inject
++    private RoadsafeService roadsafeService;
++
++    @Path("profile")
++    @GET
++    public RoadsafeProfile getProfile() throws StorageException {
++        return roadsafeService.getProfile(getUserId());
++    }
++
++}
 diff --git a/src/main/java/org/traccar/api/resource/ServerResource.java b/src/main/java/org/traccar/api/resource/ServerResource.java
 index 5334589..80008bf 100644
 --- a/src/main/java/org/traccar/api/resource/ServerResource.java
@@ -1236,10 +1287,18 @@ index 315205f..1cb037c 100644
          ByteBuf data = streamManager.getSegment(deviceId, channel, index);
          if (data == null) {
 diff --git a/src/main/java/org/traccar/api/security/PermissionsService.java b/src/main/java/org/traccar/api/security/PermissionsService.java
-index 9e2c672..f95e52c 100644
+index 9e2c672..7b4cc00 100644
 --- a/src/main/java/org/traccar/api/security/PermissionsService.java
 +++ b/src/main/java/org/traccar/api/security/PermissionsService.java
-@@ -37,8 +37,10 @@ import org.traccar.storage.query.Condition;
+@@ -30,6 +30,7 @@ import org.traccar.model.Schedulable;
+ import org.traccar.model.Server;
+ import org.traccar.model.User;
+ import org.traccar.model.UserRestrictions;
++import org.traccar.roadsafe.RoadsafeRoles;
+ import org.traccar.storage.Storage;
+ import org.traccar.storage.StorageException;
+ import org.traccar.storage.query.Columns;
+@@ -37,8 +38,10 @@ import org.traccar.storage.query.Condition;
  import org.traccar.storage.query.Request;
  
  import jakarta.inject.Inject;
@@ -1250,7 +1309,7 @@ index 9e2c672..f95e52c 100644
  
  @RequestScoped
  public class PermissionsService {
-@@ -180,6 +182,16 @@ public class PermissionsService {
+@@ -180,6 +183,11 @@ public class PermissionsService {
          }
      }
  
@@ -1259,15 +1318,10 @@ index 9e2c672..f95e52c 100644
 +     */
 +    private static final String[] ADMIN_USER_ATTRIBUTES = {"ui.disableCameras", "ui.enableDashboard"};
 +
-+    /**
-+     * Prefix of the user attributes that enable paid business modules (Control Flota).
-+     */
-+    private static final String MODULE_PREFIX = "modulo.";
-+
      public void checkUserUpdate(long userId, User before, User after) throws StorageException, SecurityException {
          if (before.getAdministrator() != after.getAdministrator()
                  || before.getDeviceLimit() != after.getDeviceLimit()
-@@ -211,6 +223,33 @@ public class PermissionsService {
+@@ -211,6 +219,48 @@ public class PermissionsService {
          if (before.getFixedEmail() && !before.getEmail().equals(after.getEmail())) {
              checkAdmin(userId);
          }
@@ -1280,9 +1334,24 @@ index 9e2c672..f95e52c 100644
 +        Set<String> keys = new HashSet<>(before.getAttributes().keySet());
 +        keys.addAll(after.getAttributes().keySet());
 +        for (String key : keys) {
-+            if (key.startsWith(MODULE_PREFIX)
++            if (key.startsWith(RoadsafeRoles.MODULE_PREFIX)
 +                    && !Objects.equals(before.getAttributes().get(key), after.getAttributes().get(key))) {
 +                checkAdmin(userId);
++            }
++        }
++        // team roles (supervisor, driver) are given by the manager of the user, never by the user itself
++        Object beforeRole = before.getAttributes().get(RoadsafeRoles.ROLE_KEY);
++        Object afterRole = after.getAttributes().get(RoadsafeRoles.ROLE_KEY);
++        if (!Objects.equals(beforeRole, afterRole)) {
++            if (afterRole != null && !RoadsafeRoles.isTeamRole(afterRole)) {
++                throw new SecurityException("Invalid role");
++            }
++            if (userId == after.getId()) {
++                checkAdmin(userId);
++            } else if (after.getId() > 0) {
++                checkUser(userId, after.getId());
++            } else {
++                checkManager(userId);
 +            }
 +        }
 +        // notifications (WhatsApp, SMS) go to this number from the company account, so users can not point their
@@ -3369,6 +3438,237 @@ index 1dbbd2a..aa6f2d4 100644
          return results;
      }
  
+diff --git a/src/main/java/org/traccar/roadsafe/RoadsafeProfile.java b/src/main/java/org/traccar/roadsafe/RoadsafeProfile.java
+new file mode 100644
+index 0000000..5526a2d
+--- /dev/null
++++ b/src/main/java/org/traccar/roadsafe/RoadsafeProfile.java
+@@ -0,0 +1,39 @@
++/*
++ * Copyright 2026 Roadsafe
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.traccar.roadsafe;
++
++import java.util.List;
++
++/**
++ * Lo que un usuario puede hacer en la operación de empresa.
++ *
++ * @param role admin, gerente, supervisor, conductor o null (cliente sin módulos, p. ej. particular)
++ * @param companyId usuario gerente dueño de la empresa (0 si no hay)
++ * @param company nombre de la empresa
++ * @param modules módulos activos de la empresa
++ */
++public record RoadsafeProfile(String role, long companyId, String company, List<String> modules) {
++
++    public boolean hasModule(String module) {
++        return modules.contains(module);
++    }
++
++    public boolean isManagement() {
++        return RoadsafeRoles.ADMIN.equals(role) || RoadsafeRoles.MANAGER.equals(role)
++                || RoadsafeRoles.SUPERVISOR.equals(role);
++    }
++
++}
+diff --git a/src/main/java/org/traccar/roadsafe/RoadsafeRoles.java b/src/main/java/org/traccar/roadsafe/RoadsafeRoles.java
+new file mode 100644
+index 0000000..82d3f2d
+--- /dev/null
++++ b/src/main/java/org/traccar/roadsafe/RoadsafeRoles.java
+@@ -0,0 +1,71 @@
++/*
++ * Copyright 2026 Roadsafe
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.traccar.roadsafe;
++
++import org.traccar.model.User;
++
++import java.util.List;
++
++/**
++ * Operación de empresa (Control Flota dentro de Traccar).
++ *
++ * <ul>
++ * <li>Gerente: usuario con algún módulo {@code modulo.*} activo (solo un administrador los activa) y
++ * límite de usuarios mayor que cero, para crear a su equipo.</li>
++ * <li>Supervisor y conductor: usuarios administrados por el gerente, con el atributo {@code roadsafe.rol}.
++ * Usan los módulos de su gerente.</li>
++ * </ul>
++ */
++public final class RoadsafeRoles {
++
++    public static final String ROLE_KEY = "roadsafe.rol";
++    public static final String MODULE_PREFIX = "modulo.";
++    public static final String COMPANY_KEY = "modulo.empresa";
++
++    public static final String ADMIN = "admin";
++    public static final String MANAGER = "gerente";
++    public static final String SUPERVISOR = "supervisor";
++    public static final String DRIVER = "conductor";
++
++    public static final String CHECKLISTS = "checklists";
++    public static final String MAINTENANCE = "mantenciones";
++    public static final String DOCUMENTS = "documentos";
++    public static final String EXPENSES = "gastos";
++    public static final String DRIVERS = "conductores";
++    public static final String POWER_BI = "powerbi";
++    public static final String EXTERNAL_GPS = "gpsExterno";
++
++    public static final List<String> MODULES = List.of(
++            CHECKLISTS, MAINTENANCE, DOCUMENTS, EXPENSES, DRIVERS, POWER_BI, EXTERNAL_GPS);
++
++    private RoadsafeRoles() {
++    }
++
++    /** Roles que el gerente puede dar a su equipo (vacío = usuario normal). */
++    public static boolean isTeamRole(Object value) {
++        return SUPERVISOR.equals(value) || DRIVER.equals(value);
++    }
++
++    public static boolean hasModule(User user, String module) {
++        Object value = user.getAttributes().get(MODULE_PREFIX + module);
++        return Boolean.TRUE.equals(value) || "true".equals(value);
++    }
++
++    public static boolean hasAnyModule(User user) {
++        return MODULES.stream().anyMatch(module -> hasModule(user, module));
++    }
++
++}
+diff --git a/src/main/java/org/traccar/roadsafe/RoadsafeService.java b/src/main/java/org/traccar/roadsafe/RoadsafeService.java
+new file mode 100644
+index 0000000..6108fdb
+--- /dev/null
++++ b/src/main/java/org/traccar/roadsafe/RoadsafeService.java
+@@ -0,0 +1,103 @@
++/*
++ * Copyright 2026 Roadsafe
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.traccar.roadsafe;
++
++import org.traccar.model.ManagedUser;
++import org.traccar.model.Permission;
++import org.traccar.model.User;
++import org.traccar.storage.Storage;
++import org.traccar.storage.StorageException;
++import org.traccar.storage.query.Columns;
++import org.traccar.storage.query.Condition;
++import org.traccar.storage.query.Request;
++
++import jakarta.inject.Inject;
++import java.util.List;
++
++/** Calcula el rol y los módulos de cada usuario en la operación de empresa. */
++public class RoadsafeService {
++
++    private final Storage storage;
++
++    @Inject
++    public RoadsafeService(Storage storage) {
++        this.storage = storage;
++    }
++
++    private User getUser(long userId) throws StorageException {
++        return storage.getObject(User.class, new Request(new Columns.All(), new Condition.Equals("id", userId)));
++    }
++
++    private static List<String> modulesOf(User user) {
++        return RoadsafeRoles.MODULES.stream().filter(module -> RoadsafeRoles.hasModule(user, module)).toList();
++    }
++
++    private static String companyName(User owner) {
++        String name = owner.getString(RoadsafeRoles.COMPANY_KEY);
++        return name != null && !name.isBlank() ? name.trim() : owner.getName();
++    }
++
++    /** Gerente que administra a este usuario y tiene módulos activos. */
++    private User findCompanyOwner(long userId) throws StorageException {
++        var permissions = storage.getPermissions(List.of(new Permission(User.class, 0, ManagedUser.class, userId)));
++        for (Permission permission : permissions) {
++            User owner = getUser(permission.getOwnerId());
++            if (owner != null && !owner.getDisabled() && RoadsafeRoles.hasAnyModule(owner)) {
++                return owner;
++            }
++        }
++        return null;
++    }
++
++    public RoadsafeProfile getProfile(long userId) throws StorageException {
++        User user = userId > 0 ? getUser(userId) : null;
++        if (user == null) {
++            return new RoadsafeProfile(null, 0, null, List.of());
++        }
++        if (user.getAdministrator()) {
++            return new RoadsafeProfile(RoadsafeRoles.ADMIN, user.getId(), companyName(user), RoadsafeRoles.MODULES);
++        }
++        String role = user.getString(RoadsafeRoles.ROLE_KEY);
++        if (RoadsafeRoles.isTeamRole(role)) {
++            User owner = findCompanyOwner(userId);
++            if (owner != null) {
++                return new RoadsafeProfile(role, owner.getId(), companyName(owner), modulesOf(owner));
++            }
++        } else if (RoadsafeRoles.hasAnyModule(user)) {
++            return new RoadsafeProfile(RoadsafeRoles.MANAGER, user.getId(), companyName(user), modulesOf(user));
++        }
++        return new RoadsafeProfile(null, 0, null, List.of());
++    }
++
++    /** Exige que la empresa del usuario tenga el módulo activo. */
++    public RoadsafeProfile checkModule(long userId, String module) throws StorageException {
++        RoadsafeProfile profile = getProfile(userId);
++        if (!profile.hasModule(module)) {
++            throw new SecurityException("Module not enabled");
++        }
++        return profile;
++    }
++
++    /** Exige gerente, supervisor o administrador (el conductor no administra). */
++    public RoadsafeProfile checkManagement(long userId, String module) throws StorageException {
++        RoadsafeProfile profile = checkModule(userId, module);
++        if (!profile.isManagement()) {
++            throw new SecurityException("Management access required");
++        }
++        return profile;
++    }
++
++}
 diff --git a/src/main/java/org/traccar/session/state/OverspeedProcessor.java b/src/main/java/org/traccar/session/state/OverspeedProcessor.java
 index 15be9c3..d2443d0 100644
 --- a/src/main/java/org/traccar/session/state/OverspeedProcessor.java
@@ -3694,6 +3994,93 @@ index 0000000..79cf9e9
 +        }
 +        assertFalse(Jt808AttachmentProtocolDecoder.isWriteAllowed(file, 0, 1024));
 +        assertTrue(Jt808AttachmentProtocolDecoder.isWriteAllowed(directory.resolve("file0.jpg").toFile(), 0, 1024));
++    }
++
++}
+diff --git a/src/test/java/org/traccar/roadsafe/RoadsafeServiceTest.java b/src/test/java/org/traccar/roadsafe/RoadsafeServiceTest.java
+new file mode 100644
+index 0000000..0cbe10e
+--- /dev/null
++++ b/src/test/java/org/traccar/roadsafe/RoadsafeServiceTest.java
+@@ -0,0 +1,81 @@
++package org.traccar.roadsafe;
++
++import org.junit.jupiter.api.Test;
++import org.traccar.model.AttributeMap;
++import org.traccar.model.ManagedUser;
++import org.traccar.model.Permission;
++import org.traccar.model.User;
++import org.traccar.storage.Storage;
++import org.traccar.storage.query.Condition;
++import org.traccar.storage.query.Request;
++
++import java.util.List;
++import java.util.Map;
++
++import static org.junit.jupiter.api.Assertions.assertEquals;
++import static org.junit.jupiter.api.Assertions.assertFalse;
++import static org.junit.jupiter.api.Assertions.assertNull;
++import static org.junit.jupiter.api.Assertions.assertThrows;
++import static org.junit.jupiter.api.Assertions.assertTrue;
++import static org.mockito.ArgumentMatchers.any;
++import static org.mockito.ArgumentMatchers.anyList;
++import static org.mockito.Mockito.mock;
++import static org.mockito.Mockito.when;
++
++public class RoadsafeServiceTest {
++
++    private static User user(long id, Map<String, Object> attributes) {
++        User user = new User();
++        user.setId(id);
++        user.setName("Usuario " + id);
++        user.setAttributes(new AttributeMap(attributes));
++        return user;
++    }
++
++    private static RoadsafeService service(Map<Long, User> users, List<Permission> managers) throws Exception {
++        Storage storage = mock(Storage.class);
++        when(storage.getObject(any(), any(Request.class))).thenAnswer(invocation -> {
++            Request request = invocation.getArgument(1);
++            Condition.Equals condition = (Condition.Equals) request.getCondition();
++            return users.get((Long) condition.getValue());
++        });
++        when(storage.getPermissions(anyList())).thenReturn(managers);
++        return new RoadsafeService(storage);
++    }
++
++    @Test
++    public void testRoles() {
++        assertTrue(RoadsafeRoles.isTeamRole("supervisor"));
++        assertTrue(RoadsafeRoles.isTeamRole("conductor"));
++        assertFalse(RoadsafeRoles.isTeamRole("gerente"));
++        assertFalse(RoadsafeRoles.isTeamRole(null));
++        assertTrue(RoadsafeRoles.hasModule(user(1, Map.of("modulo.gastos", "true")), RoadsafeRoles.EXPENSES));
++        assertFalse(RoadsafeRoles.hasModule(user(1, Map.of("modulo.gastos", false)), RoadsafeRoles.EXPENSES));
++    }
++
++    @Test
++    public void testProfiles() throws Exception {
++        User manager = user(1, Map.of("modulo.mantenciones", true, "modulo.empresa", "Transportes Sur"));
++        User driver = user(2, Map.of("roadsafe.rol", "conductor"));
++        User particular = user(3, Map.of());
++        var managed = new Permission(User.class, 1, ManagedUser.class, 2);
++        RoadsafeService service = service(Map.of(1L, manager, 2L, driver, 3L, particular), List.of(managed));
++
++        RoadsafeProfile managerProfile = service.getProfile(1);
++        assertEquals("gerente", managerProfile.role());
++        assertEquals("Transportes Sur", managerProfile.company());
++        assertEquals(List.of("mantenciones"), managerProfile.modules());
++
++        RoadsafeProfile driverProfile = service.getProfile(2);
++        assertEquals("conductor", driverProfile.role());
++        assertEquals(1, driverProfile.companyId());
++        assertTrue(driverProfile.hasModule("mantenciones"));
++        assertFalse(driverProfile.isManagement());
++        assertThrows(SecurityException.class, () -> service.checkManagement(2, "mantenciones"));
++
++        RoadsafeProfile particularProfile = service(Map.of(3L, particular), List.of()).getProfile(3);
++        assertNull(particularProfile.role());
++        assertThrows(SecurityException.class, () -> service.checkModule(3, "mantenciones"));
 +    }
 +
 +}

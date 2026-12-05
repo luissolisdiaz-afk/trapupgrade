@@ -197,7 +197,12 @@ const BottomMenu = () => {
           <Typography color="textPrimary">{t('settingsUser')}</Typography>
         </MenuItem>
         {operacion && (
-          <MenuItem component="a" href={operacion}>
+          <MenuItem
+            onClick={() => {
+              setAnchorEl(null);
+              navigate(operacion);
+            }}
+          >
             <Typography color="textPrimary">{t('operacionTitle')}</Typography>
           </MenuItem>
         )}

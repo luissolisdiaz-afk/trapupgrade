@@ -51,6 +51,8 @@ const ResetPasswordPage = lazy(() => import('./login/ResetPasswordPage'));
 const PointsPage = lazy(() => import('./other/PointsPage'));
 const NotificationTemplatesPage = lazy(() => import('./settings/NotificationTemplatesPage'));
 const DashboardPage = lazy(() => import('./dashboard/DashboardPage'));
+const OperacionHomePage = lazy(() => import('./operacion/OperacionHomePage'));
+const TeamPage = lazy(() => import('./operacion/TeamPage'));
 const GeofencesPage = lazy(() => import('./other/GeofencesPage'));
 const PointPage = lazy(() => import('./settings/PointPage'));
 const GeofencePage = lazy(() => import('./settings/GeofencePage'));
@@ -204,6 +206,10 @@ const Navigation = () => {
           />
           <Route path="cameras/speeding" element={<Navigate to="/cameras/events" replace />} />
 
+          <Route path="empresa">
+            <Route index element={<OperacionHomePage />} />
+            <Route path="equipo" element={<TeamPage />} />
+          </Route>
           <Route path="settings">
             <Route path=":type/:id/share" element={<SharePage />} />
             <Route path="accumulators/:deviceId" element={<AccumulatorsPage />} />
