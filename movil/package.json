@@ -1,0 +1,19 @@
+{
+  "name": "roadsafe-movil",
+  "version": "1.0.0",
+  "private": true,
+  "description": "App Android de Roadsafe (Capacitor): abre la web de gps.roadsafe.cl y recibe avisos push de Firebase.",
+  "scripts": {
+    "sync": "cap sync android",
+    "iconos": "capacitor-assets generate --android --iconBackgroundColor '#1A1E24' --iconBackgroundColorDark '#1A1E24' --splashBackgroundColor '#1A1E24' --splashBackgroundColorDark '#1A1E24'"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.1.0",
+    "@capacitor/core": "^9.1.0",
+    "@capacitor/push-notifications": "^9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.1.0"
+  }
+}

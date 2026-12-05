@@ -73,6 +73,26 @@ export default (t) =>
         name: t('serverDisableShare'),
         type: 'boolean',
       },
+      firebaseApiKey: {
+        name: t('serverFirebaseApiKey'),
+        type: 'string',
+      },
+      firebaseProjectId: {
+        name: t('serverFirebaseProjectId'),
+        type: 'string',
+      },
+      firebaseSenderId: {
+        name: t('serverFirebaseSenderId'),
+        type: 'string',
+      },
+      firebaseAppId: {
+        name: t('serverFirebaseAppId'),
+        type: 'string',
+      },
+      firebaseVapidKey: {
+        name: t('serverFirebaseVapidKey'),
+        type: 'string',
+      },
     }),
     [t],
   );

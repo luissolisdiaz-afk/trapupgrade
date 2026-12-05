@@ -5,6 +5,24 @@ import { useAsyncTask } from '../../reactHelper';
 import { sessionActions } from '../../store';
 import fetchOrThrow from '../util/fetchOrThrow';
 
+// App Android propia (Capacitor): imita la interfaz de Traccar Manager para que la sesión
+// se mantenga con un token guardado en el teléfono (la cookie de sesión se pierde al cerrar la app).
+if (window.Capacitor?.isNativePlatform?.() && !window.appInterface) {
+  window.appInterface = {
+    postMessage: (message) => {
+      if (message.startsWith('login|')) {
+        const token = message.substring(6);
+        if (token) window.localStorage.setItem('loginToken', token);
+      } else if (message === 'logout') {
+        window.localStorage.removeItem('loginToken');
+      } else if (message === 'authentication') {
+        const token = window.localStorage.getItem('loginToken');
+        if (token) setTimeout(() => window.handleLoginToken?.(token), 0);
+      }
+    },
+  };
+}
+
 export const nativeEnvironment =
   window.appInterface || (window.webkit && window.webkit.messageHandlers.appInterface);
 

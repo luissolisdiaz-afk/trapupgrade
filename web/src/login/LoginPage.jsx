@@ -29,6 +29,7 @@ import {
   nativePostMessage,
 } from '../common/components/NativeInterface';
 import LogoImage from './LogoImage';
+import AppDownloadLink from './AppDownloadLink';
 import { useCatch } from '../reactHelper';
 import ServerQrCodeDialog from '../common/components/ServerQrCodeDialog';
 import PasswordField from '../common/components/PasswordField';
@@ -304,6 +305,7 @@ const LoginPage = () => {
             )}
           </div>
         )}
+        <AppDownloadLink />
       </div>
       <ServerQrCodeDialog open={showQr} onClose={() => setShowQr(false)} />
     </LoginLayout>

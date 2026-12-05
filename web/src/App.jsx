@@ -10,6 +10,7 @@ import { useCatch, useAsyncTask } from './reactHelper';
 import SkipLink from './common/components/SkipLink';
 import { sessionActions } from './store';
 import UpdateController from './UpdateController';
+import PushController from './PushController';
 import MotionController from './main/MotionController';
 import TermsDialog from './common/components/TermsDialog';
 import useLegalUrls from './common/util/useLegalUrls';
@@ -109,6 +110,7 @@ const App = () => {
       <SocketController />
       <CachingController />
       <UpdateController />
+      <PushController />
       <MotionController />
       <SkipLink targetId="main-content" />
       <main id="main-content" tabIndex={-1} className={classes.page}>

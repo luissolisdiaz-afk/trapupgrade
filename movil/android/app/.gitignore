@@ -1,0 +1,7 @@
+/build/*
+!/build/.npmkeep
+
+# Archivos de Firebase y llaves de firma: nunca al repositorio
+google-services.json
+*.jks
+*.keystore
